@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihail – Français et maths</title>
+  <meta name="description" content="Entraînement quotidien en français et en maths, avec les consignes traduites en roumain.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>Fr</text></svg>">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .robtn{margin-top:.6rem;font-size:.85rem;padding:.3rem .7rem}
+    .ro{margin:.5rem 0 0;padding:.5rem .75rem;border-left:3px solid #f2c94c;background:rgba(242,201,76,.12);border-radius:6px;font-size:.95rem}
+    .vocab{width:100%;border-collapse:collapse;font-size:.92rem}.vocab td{padding:.25rem .4rem;border-bottom:1px solid rgba(127,127,127,.2)}
+    .vocab td:last-child{color:var(--muted,#667)}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="homeBtn" type="button" aria-label="Accueil">
+      <span class="logo">Fr</span><span>Mihail · Français et maths</span>
+    </button>
+    <button class="ghost" id="rappelBtn" type="button">Fiche rappel</button>
+  </header>
+
+  <main id="app">
+    <!-- Accueil -->
+    <section id="home" class="screen">
+      <h1 id="hello">Salut !</h1>
+      <p class="lead">10 minutes par jour pour progresser en français et en maths. Si tu ne comprends pas une consigne, appuie sur « Traducere ».</p>
+
+      <div class="stats" id="stats"></div>
+
+      <button class="primary big" id="defiBtn" type="button">
+        Défi du jour
+        <small id="defiInfo">10 questions · chrono</small>
+      </button>
+      <p id="revoirInfo" class="revoir" hidden></p>
+
+      <h2>S'entraîner sur un thème</h2>
+      <div class="themes" id="themes"></div>
+
+      <h2>Mon historique</h2>
+      <div id="history" class="history"></div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="screen" hidden>
+      <div class="quizhead">
+        <span id="qTheme" class="chip"></span>
+        <span id="qCount" class="muted"></span>
+        <span id="qTimer" class="timer" aria-live="off">0:00</span>
+      </div>
+      <div class="progress"><div id="qBar"></div></div>
+
+      <div class="card">
+        <p id="qPrompt" class="prompt"></p>
+        <button id="roBtn" class="ghost robtn" type="button">🇷🇴 Traducere</button>
+        <p id="qRo" class="ro" hidden></p>
+        <form id="inputForm" class="inputrow" hidden autocomplete="off">
+          <input id="answerInput" inputmode="text" placeholder="Ta réponse" aria-label="Ta réponse">
+          <button class="primary" type="submit">Valider</button>
+        </form>
+        <p id="inputHelp" class="muted small" hidden>Écris seulement le nombre. Pour un nombre négatif, mets un moins devant : <b>-4</b>.</p>
+        <div id="choices" class="choices" hidden></div>
+        <div id="feedback" class="feedback" hidden></div>
+        <button id="nextBtn" class="primary" type="button" hidden>Suivant</button>
+      </div>
+    </section>
+
+    <!-- Résultat -->
+    <section id="result" class="screen" hidden>
+      <h1 id="rTitle"></h1>
+      <div class="scorebox">
+        <div><span id="rScore" class="bignum"></span><span class="muted">score</span></div>
+        <div><span id="rTime" class="bignum"></span><span class="muted">temps</span></div>
+      </div>
+      <p id="rMsg" class="lead"></p>
+      <div id="rErrors"></div>
+      <div class="row">
+        <button class="primary" id="againBtn" type="button">Recommencer</button>
+        <button class="ghost" id="backBtn" type="button">Accueil</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fiche rappel -->
+  <dialog id="rappel">
+    <div class="dialoghead">
+      <h2>Fiche rappel</h2>
+      <button class="ghost" id="closeRappel" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <h3>Les mots des consignes</h3>
+    <table class="vocab"><tr><td><b>Calcule</b></td><td>Calculează</td></tr><tr><td><b>Explique</b></td><td>Explică</td></tr><tr><td><b>Justifie</b></td><td>Justifică</td></tr><tr><td><b>Complète</b></td><td>Completează</td></tr><tr><td><b>Entoure</b></td><td>Încercuiește</td></tr><tr><td><b>Souligne</b></td><td>Subliniază</td></tr><tr><td><b>Relie</b></td><td>Unește</td></tr><tr><td><b>Résous</b></td><td>Rezolvă</td></tr><tr><td><b>la somme (+)</b></td><td>suma</td></tr><tr><td><b>la différence (−)</b></td><td>diferența</td></tr><tr><td><b>le produit (×)</b></td><td>produsul</td></tr><tr><td><b>le quotient (÷)</b></td><td>câtul</td></tr><tr><td><b>le double</b></td><td>dublul</td></tr><tr><td><b>la moitié</b></td><td>jumătatea</td></tr><tr><td><b>en tout</b></td><td>în total</td></tr><tr><td><b>il reste</b></td><td>rămâne</td></tr><tr><td><b>chaque</b></td><td>fiecare</td></tr></table>
+    <h3>Quelle opération choisir ?</h3>
+    <ul class="formulas">
+      <li>« en tout », « au total », « de plus » → <b>addition</b></li>
+      <li>« il reste », « de moins », « la différence » → <b>soustraction</b></li>
+      <li>« chaque … coûte », « fois », « le double » → <b>multiplication</b></li>
+      <li>« se partager », « la moitié », « par personne » → <b>division</b></li>
+    </ul>
+    <h3>La soustraction posée</h3>
+    <ul class="formulas">
+      <li>Le plus grand nombre en haut, les unités sous les unités.</li>
+      <li>On commence par la droite (les unités).</li>
+      <li>Si le chiffre du haut est trop petit : on ajoute 10 en haut, et on ajoute 1 (la retenue) au chiffre du bas de la colonne suivante.</li>
+      <li>On vérifie avec une addition : résultat + nombre du bas = nombre du haut.</li>
+    </ul>
+    <h3>Être, avoir, aller au présent</h3>
+    <ul class="formulas">
+      <li><b>être</b> (a fi) : je suis, tu es, il est, nous sommes, vous êtes, ils sont</li>
+      <li><b>avoir</b> (a avea) : j'ai, tu as, il a, nous avons, vous avez, ils ont</li>
+      <li><b>aller</b> (a merge) : je vais, tu vas, il va, nous allons, vous allez, ils vont</li>
+      <li>Verbes en -er (parler) : je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent</li>
+      <li>Passé composé : avoir + participe passé. <span class="muted">J'ai mangé, nous avons fini.</span></li>
+    </ul>
+    <h3>Tables de multiplication</h3>
+    <div class="squares" id="squares"></div>
+  </dialog>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

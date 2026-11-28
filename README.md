@@ -56,3 +56,12 @@ app.js        interface : défi, chrono, correction, historique
 suites.html   activité « Les suites en Python »
 pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 ```
+
+## Appli de Mihail (3e, français et maths)
+
+Une deuxième appli, dans le dossier `mihail/`, à l'adresse <https://cuucpguctt2004-hue.github.io/defi-automatismes/mihail/>.
+
+- **Défi du jour** : 5 questions de français (mots des consignes, vocabulaire, conjugaison, accords, compréhension) et 5 de maths (soustractions, problèmes, tables…).
+- **Traducere** : chaque consigne peut être affichée en roumain.
+- **Fiche rappel** : mots des consignes français-roumain, quelle opération choisir, soustraction posée, être/avoir/aller, tables de multiplication.
+- Ses résultats sont enregistrés séparément de ceux de Laura.
