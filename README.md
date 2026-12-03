@@ -63,6 +63,7 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 - **Séries** : 🔥 s'affiche à partir de 2 bonnes réponses d'affilée, avec des confettis à 5 et à 10.
 - **12 badges** à débloquer (Sans faute, En feu, Semaine parfaite, Reine de l'expo…).
 - **Résultat** : étoiles, XP gagnés, passage de niveau et nouveaux badges.
+- **Sons** (bouton 🔊/🔇 en haut) : un « ding » qui monte d'une note à chaque bonne réponse de la série, une petite fanfare à 5 et à 10 d'affilée, un « bloup » doux en cas d'erreur, et un jingle de victoire en fin de défi réussi. Les sons sont synthétisés dans le navigateur, sans fichier audio.
 
 ## Appli de Mihail (3e, français et maths)
 

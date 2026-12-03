@@ -64,6 +64,40 @@
   const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
   const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- sons (synthétisés, aucun fichier audio) ----------
+  const SON_KEY = "defi-automatismes-son";
+  let sonOn = true;
+  try { sonOn = localStorage.getItem(SON_KEY) !== "off"; } catch (e) { /* ignoré */ }
+  let actx = null;
+  const audio = () => {
+    if (!sonOn) return null;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) { return null; }
+    return actx;
+  };
+  // Une note : fréquence (Hz), début (s), durée (s), volume, forme d'onde
+  function note(f, t, d, v = 0.18, type = "triangle") {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  }
+  const semi = (base, n) => base * Math.pow(2, n / 12);
+  const SONS = {
+    // Bonne réponse : « ding-ding » qui monte d'un demi-ton à chaque réponse de la série
+    juste(combo) { const b = semi(880, Math.min(combo - 1, 12)); note(b, 0, 0.12); note(semi(b, 7), 0.08, 0.22); },
+    // Erreur : petit « bloup » grave et doux, pas punitif
+    faux() { note(330, 0, 0.12, 0.12, "sine"); note(247, 0.1, 0.22, 0.12, "sine"); },
+    // Série de 5 : arpège montant + scintillement
+    serie5() { [523, 659, 784, 1047].forEach((f, i) => note(f, 0.12 + i * 0.07, 0.25, 0.16)); [2093, 2637, 3136].forEach((f, i) => note(f, 0.45 + i * 0.05, 0.12, 0.06, "sine")); },
+    // Série de 10 : fanfare plus longue
+    serie10() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note(f, 0.12 + i * 0.08, i === 6 ? 0.5 : 0.18, 0.16, "square")); },
+    // Fin de défi réussi / nouveau niveau / nouveau badge
+    victoire() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]].forEach(([f, t]) => note(f, t, 0.3, 0.16)); note(1047, 0.5, 0.6, 0.14); note(1319, 0.5, 0.6, 0.1); note(1568, 0.5, 0.6, 0.08); },
+  };
+  const jouer = (nom, ...args) => { if (sonOn) try { SONS[nom](...args); } catch (e) { /* ignoré */ } };
+  function majSonBtn() { const b = $("sonBtn"); if (b) { b.textContent = sonOn ? "🔊" : "🔇"; b.setAttribute("aria-label", sonOn ? "Couper le son" : "Activer le son"); } }
+
   function confetti(n = 120) {
     if (reduceMotion()) return;
     const cv = document.createElement("canvas"); cv.id = "confetti";
@@ -240,9 +274,13 @@
       floatXp(gain, $("qPrompt"));
       anim(document.querySelector("#quiz .card"), "pop");
       if (state.combo === 5 || state.combo === 10) confetti(60);
+      if (state.combo === 10) jouer("serie10");
+      else if (state.combo === 5) jouer("serie5");
+      else jouer("juste", state.combo);
     } else {
       state.errors.push({ q, given });
       state.combo = 0;
+      jouer("faux");
       anim(document.querySelector("#quiz .card"), "shake");
     }
     $("combo").textContent = state.combo >= 2 ? `🔥 ×${state.combo}` : "";
@@ -339,7 +377,7 @@
     $("rBadges").innerHTML = nouveaux.length
       ? `<h2>Nouveau${nouveaux.length > 1 ? "x" : ""} badge${nouveaux.length > 1 ? "s" : ""} !</h2><div class="badges">${nouveaux.map((b) => `<div class="badge new"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("")}</div>`
       : "";
-    if (pct >= 0.8 || L1 > L0 || nouveaux.length) setTimeout(() => confetti(), 250);
+    if (pct >= 0.8 || L1 > L0 || nouveaux.length) { setTimeout(() => confetti(), 250); jouer("victoire"); }
 
     $("qBar").style.width = "100%";
     $("rTitle").textContent = state.score === total ? "Sans faute !" : state.score >= total * 0.7 ? "Bien joué !" : "C'est en s'entraînant qu'on progresse !";
@@ -387,6 +425,12 @@
   $("backBtn").addEventListener("click", renderHome);
   $("homeBtn").addEventListener("click", () => { clearInterval(timerId); renderHome(); });
   $("rappelBtn").addEventListener("click", openRappel);
+  $("sonBtn").addEventListener("click", () => {
+    sonOn = !sonOn;
+    try { localStorage.setItem(SON_KEY, sonOn ? "on" : "off"); } catch (e) { /* ignoré */ }
+    majSonBtn(); if (sonOn) jouer("juste", 1);
+  });
+  majSonBtn();
   $("closeRappel").addEventListener("click", closeRappel);
   $("rappel").addEventListener("click", (e) => { if (e.target === $("rappel")) closeRappel(); });
 

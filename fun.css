@@ -29,3 +29,10 @@
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 @media (prefers-color-scheme: dark) { .levelup { background: #3a2f12; color: #ffd98a; } }
 @media (prefers-reduced-motion: reduce) { .card.pop, .card.shake, .badge.new, #defiBtn.pulse, .combo.bump { animation: none; } }
+.topright { display: flex; gap: 8px; align-items: center; }
+.sonbtn { padding: 6px 10px; font-size: 1.05rem; line-height: 1; }
+#rappelBtn { white-space: nowrap; }
+@media (max-width: 440px) {
+  .topbar .brand span:last-child { font-size: .9rem; white-space: nowrap; }
+  #rappelBtn, .sonbtn { padding: 6px 9px; font-size: .85rem; }
+}
