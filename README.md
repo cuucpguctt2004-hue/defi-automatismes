@@ -61,7 +61,7 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 
 Une deuxième appli, dans le dossier `mihail/`, à l'adresse <https://cuucpguctt2004-hue.github.io/defi-automatismes/mihail/>.
 
-- **Défi du jour** : 5 questions de français (mots des consignes, vocabulaire, conjugaison, accords, compréhension) et 5 de maths (soustractions, problèmes, tables…).
+- **Défi du jour** : 5 questions de français (nature des mots, infinitif, compréhension, conjugaison) et 5 de maths (tables de multiplication, soustraction, multiplication ou division, problème).
 - **Traducere** : chaque consigne peut être affichée en roumain.
-- **Fiche rappel** : mots des consignes français-roumain, quelle opération choisir, soustraction posée, être/avoir/aller, tables de multiplication.
+- **Fiche rappel** : mots des consignes français-roumain, nature des mots (nom, verbe, adjectif, déterminant, infinitif), répondre à une question sur un texte, quelle opération choisir, soustraction posée, être/avoir/aller, tables de multiplication.
 - Ses résultats sont enregistrés séparément de ceux de Laura.

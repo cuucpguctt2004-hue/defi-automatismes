@@ -235,17 +235,72 @@
       faux.map((x) => ({ html: x, why: "Relis la phrase : la réponse est écrite dedans." })), `La phrase dit : « ${t} » Réponse : ${bon}.`);
   }
 
+  // ---------- Nature des mots et infinitif (séance du 03/12) ----------
+  // Chaque phrase : [mot, nature] ; D = déterminant, N = nom, V = verbe, A = adjectif, X = autre
+  const PHRASES_NAT = [
+    [["Le", "D"], ["petit", "A"], ["chien", "N"], ["mange", "V"], ["une", "D"], ["pomme", "N"], ["rouge", "A"]],
+    [["Ma", "D"], ["sœur", "N"], ["lit", "V"], ["un", "D"], ["livre", "N"], ["intéressant", "A"]],
+    [["Les", "D"], ["élèves", "N"], ["écoutent", "V"], ["le", "D"], ["professeur", "N"], ["gentil", "A"]],
+    [["Le", "D"], ["grand", "A"], ["bus", "N"], ["jaune", "A"], ["arrive", "V"], ["à", "X"], ["la", "D"], ["gare", "N"]],
+    [["Nous", "X"], ["regardons", "V"], ["un", "D"], ["film", "N"], ["drôle", "A"]],
+    [["La", "D"], ["maison", "N"], ["blanche", "A"], ["est", "V"], ["très", "X"], ["belle", "A"]],
+    [["Le", "D"], ["chat", "N"], ["noir", "A"], ["dort", "V"], ["sur", "X"], ["le", "D"], ["canapé", "N"]],
+    [["Ils", "X"], ["mangent", "V"], ["une", "D"], ["soupe", "N"], ["chaude", "A"]],
+    [["Le", "D"], ["professeur", "N"], ["explique", "V"], ["une", "D"], ["leçon", "N"], ["difficile", "A"]],
+    [["Mon", "D"], ["frère", "N"], ["achète", "V"], ["un", "D"], ["nouveau", "A"], ["téléphone", "N"]],
+  ];
+  const NAT = {
+    N: { fr: "un nom", q: "le nom", ro: "substantivul (numele unui lucru, al unei persoane sau al unui animal)", def: "Le nom désigne une personne, un animal ou une chose (chien, livre, maison). On peut mettre « le », « la » ou « un » devant." },
+    V: { fr: "un verbe", q: "le verbe", ro: "verbul (acțiunea: ce face cineva)", def: "Le verbe dit ce que l'on fait ou ce que l'on est (mange, lit, est). Il change avec le temps : hier il a mangé, demain il mangera." },
+    A: { fr: "un adjectif", q: "un adjectif", ro: "adjectivul (cuvântul care descrie un substantiv: mare, roșu…)", def: "L'adjectif décrit un nom : il dit comment il est (petit, rouge, difficile)." },
+    D: { fr: "un déterminant", q: "le déterminant", ro: "articolul (le, la, un, une…)", def: "Le déterminant se place devant le nom (le, la, les, un, une, mon, ma…)." },
+  };
+  function natureMots() {
+    const ph = pick(PHRASES_NAT), phrase = ph.map((w) => w[0]).join(" ") + ".";
+    if (Math.random() < 0.6) {
+      const cat = pick(["V", "V", "N", "A"]), bons = ph.filter((w) => w[1] === cat);
+      const bon = pick(bons)[0];
+      const autres = shuffle(ph.filter((w) => w[1] !== cat && w[1] !== "X")).slice(0, 3);
+      const label = cat === "A" ? "un adjectif" : cat === "N" ? "un nom" : "le verbe";
+      return qcm("Nature des mots", `Lis : <i>« ${phrase} »</i><br>Quel mot est <b>${label}</b> ?`,
+        `Citește propoziția. Care cuvânt este ${NAT[cat].ro}?`, { html: bon },
+        autres.map((w) => ({ html: w[0], why: `« ${w[0]} » est ${NAT[w[1]].fr}. ${NAT[w[1]].def}` })),
+        `${NAT[cat].def} Ici : « ${bon} ».`);
+    }
+    const [mot, cat] = pick(ph.filter((w) => w[1] !== "X"));
+    return qcm("Nature des mots", `Lis : <i>« ${phrase} »</i><br>Quelle est la nature du mot <b>« ${mot} »</b> ?`,
+      `Citește propoziția. Ce fel de cuvânt este „${mot}”? (substantiv, verb, adjectiv sau articol)`, { html: NAT[cat].fr },
+      Object.keys(NAT).filter((k) => k !== cat).map((k) => ({ html: NAT[k].fr, why: NAT[cat].def })),
+      `« ${mot} » est ${NAT[cat].fr}. ${NAT[cat].def}`);
+  }
+  const INFS = [["il mange", "manger", "mangé", "mangeons"], ["ils finissent", "finir", "fini", "finis"], ["elle lit", "lire", "lu", "lisons"],
+    ["nous écrivons", "écrire", "écrit", "écrivez"], ["il va", "aller", "allé", "vont"], ["ils sont", "être", "été", "est"], ["elles ont", "avoir", "eu", "avons"],
+    ["je fais", "faire", "fait", "faisons"], ["il prend", "prendre", "pris", "prenons"], ["vous regardez", "regarder", "regardé", "regardent"],
+    ["il dort", "dormir", "dormi", "dorment"], ["elle vient", "venir", "venu", "viennent"], ["tu parles", "parler", "parlé", "parlons"], ["nous jouons", "jouer", "joué", "jouent"]];
+  function infinitif() {
+    const [forme, inf, pp, autre] = pick(INFS);
+    const verbe = forme.split(" ").slice(1).join(" ");
+    return qcm("Infinitif", `Quel est l'<b>infinitif</b> du verbe dans « ${forme} » ?`,
+      `Care este infinitivul verbului? (infinitivul = forma verbului din dicționar, ca „a mânca”)`, { html: inf },
+      [{ html: verbe, why: `« ${verbe} » est le verbe conjugué, pas l'infinitif.` }, { html: pp, why: `« ${pp} » est le participe passé (comme dans « j'ai ${pp} »).` },
+       { html: autre, why: `« ${autre} » est une autre forme conjuguée du même verbe.` }],
+      `L'infinitif est la forme du verbe qu'on trouve dans le dictionnaire. Il se termine souvent par -er, -ir, -re ou -oir. « ${forme} » → ${inf}.`);
+  }
+
   const THEMES = {
     "Additions": addition, "Soustractions": soustraction, "Tables": tables, "Multiplications": multiplication, "Divisions": division,
     "Nombres négatifs": negatifs, "Priorités": priorites, "Problèmes": probleme,
     "Mots des consignes": consignes, "Vocabulaire": vocabulaire, "Conjugaison": conjugaison, "Passé composé": passeCompose, "Accords": accords, "Comprendre": comprendre,
+    "Nature des mots": natureMots, "Infinitif": infinitif,
   };
   const MATHS = ["Additions", "Soustractions", "Tables", "Multiplications", "Divisions", "Nombres négatifs", "Priorités", "Problèmes"];
 
   // Défi du jour : 5 questions de français, 5 de maths (soustraction et problèmes en priorité)
   function defiDuJour(avoid) {
-    const plan = [consignes, consignes, vocabulaire, pick([conjugaison, conjugaison, passeCompose]), pick([accords, comprendre]),
-      soustraction, soustraction, pick([addition, tables, multiplication]), probleme, pick([probleme, negatifs, division, priorites])];
+    // Priorités (séance du 03/12) : nature des mots, infinitif, compréhension,
+    // tables de multiplication et opérations posées.
+    const plan = [natureMots, natureMots, infinitif, pick([comprendre, consignes]), pick([conjugaison, passeCompose]),
+      tables, tables, soustraction, pick([multiplication, division]), probleme];
     return plan.map((g) => fresh(g, avoid));
   }
   function serieTheme(name, n = 10, avoid) { return Array.from({ length: n }, () => fresh(THEMES[name], avoid)); }
