@@ -121,6 +121,28 @@
     document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
   }
   function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  // ---------- thèmes de couleurs ----------
+  const THEMES_COULEUR = [
+    ["lavande", "Lavande", "linear-gradient(135deg,#6b3fa0,#c86dd7,#ff8fab)"],
+    ["peche", "Pêche", "linear-gradient(135deg,#c23a52,#f28482,#f6bd60)"],
+    ["matcha", "Matcha", "linear-gradient(135deg,#2f6b4f,#5fa67f,#9cc9a6)"],
+    ["neon", "Nuit néon", "linear-gradient(135deg,#7b2ff7,#ff5fcb,#38e1ff)"],
+    ["ocean", "Océan", "linear-gradient(135deg,#1f4e79,#4a87c4,#7b5ea7)"],
+  ];
+  const THEME_KEY = "defi-automatismes-theme";
+  const themeActuel = () => { try { return localStorage.getItem(THEME_KEY) || "lavande"; } catch (e) { return "lavande"; } };
+  function appliquerTheme(t) {
+    if (t === "ocean") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* ignoré */ }
+    renderSwatches();
+  }
+  function renderSwatches() {
+    const cur = themeActuel();
+    $("swatches").innerHTML = THEMES_COULEUR.map(([id, nom, g]) =>
+      `<button type="button" class="swatch" data-t="${id}" aria-pressed="${id === cur}"><span class="dot" style="background:${g}"></span>${nom}</button>`).join("");
+    $("swatches").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { appliquerTheme(b.dataset.t); jouer("juste", 1); }));
+  }
+
   function renderXp() {
     const f = loadFun(), L = niveau(f.xp), lo = seuil(L), hi = seuil(L + 1);
     const today = load().some((h) => h.mode.startsWith("Défi") && dayKey(h.date) === dayKey(new Date()));
@@ -167,6 +189,7 @@
       ? "1 question ratée reviendra dans ton prochain défi."
       : `${prog.aRevoir.length} questions ratées reviendront dans tes prochains défis (${MAX_REVISIONS} maximum par séance).`;
     renderXp();
+    renderSwatches();
     $("stats").innerHTML = `
       <div class="stat"><span class="bignum">${s}</span><span class="muted">jour${s > 1 ? "s" : ""} d'affilée</span></div>
       <div class="stat"><span class="bignum">${bestScore === null ? "–" : bestScore}</span><span class="muted">meilleur défi</span></div>

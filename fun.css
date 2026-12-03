@@ -1,5 +1,5 @@
 /* Couche « fun » de l'appli de Laura : niveaux, séries, badges, confettis */
-.xpcard { background: linear-gradient(135deg, #1f4e79, #4a87c4 60%, #7b5ea7); color: #fff; border-radius: 16px; padding: 14px 16px; margin: 4px 0 16px; box-shadow: 0 6px 18px rgba(31,78,121,.25); }
+.xpcard { background: var(--grad, linear-gradient(135deg, #1f4e79, #4a87c4 60%, #7b5ea7)); color: #fff; border-radius: 16px; padding: 14px 16px; margin: 4px 0 16px; box-shadow: 0 6px 18px rgba(31,78,121,.25); }
 .xpcard .lvl { display: flex; align-items: center; gap: 12px; }
 .xpcard .lvlnum { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; flex: none; }
 .xpcard .lvltitle { font-weight: 750; font-size: 1.02rem; line-height: 1.2; }
@@ -36,3 +36,20 @@
   .topbar .brand span:last-child { font-size: .9rem; white-space: nowrap; }
   #rappelBtn, .sonbtn { padding: 6px 9px; font-size: .85rem; }
 }
+
+/* ---------- Thèmes de couleurs (choisis par Laura, enregistrés dans le navigateur) ---------- */
+html[data-theme="lavande"] { --bg: #f7f4fb; --surface: #ffffff; --text: #2a2140; --muted: #6e6585; --accent: #6b3fa0; --accent-2: #a678de; --accent-soft: #efe7fa; --line: #e3d9f0;
+  --grad: linear-gradient(135deg, #6b3fa0, #c86dd7 55%, #ff8fab); color-scheme: light; }
+html[data-theme="peche"] { --bg: #fff7f3; --surface: #ffffff; --text: #3a2326; --muted: #7d5e60; --accent: #c23a52; --accent-2: #f28482; --accent-soft: #fde8e6; --line: #f3d6d2;
+  --grad: linear-gradient(135deg, #c23a52, #f28482 55%, #f6bd60); color-scheme: light; }
+html[data-theme="matcha"] { --bg: #f4f8f3; --surface: #ffffff; --text: #1f2d25; --muted: #5b6e62; --accent: #2f6b4f; --accent-2: #5fa67f; --accent-soft: #e3f1e8; --line: #d3e4d9;
+  --grad: linear-gradient(135deg, #2f6b4f, #5fa67f 60%, #9cc9a6); color-scheme: light; }
+html[data-theme="neon"] { --bg: #0e0b1a; --surface: #181330; --text: #f1ecff; --muted: #a79fc4; --accent: #ff5fcb; --accent-2: #38e1ff; --accent-soft: #2a1f4a; --line: #33285a;
+  --ok: #4ef0a3; --ok-soft: #10332a; --ko: #ff7a8a; --ko-soft: #3a1626; --warn-soft: #3a2f14; --shadow: 0 0 0 1px #2a2150, 0 6px 24px rgba(123,47,247,.18);
+  --grad: linear-gradient(135deg, #7b2ff7, #ff5fcb 55%, #38e1ff); color-scheme: dark; }
+html[data-theme="neon"] .xpcard { box-shadow: 0 0 24px rgba(255,95,203,.35); }
+html[data-theme="neon"] .levelup { background: #3a2f14; color: #ffd98a; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); font: inherit; font-size: .75rem; }
+.swatch span.dot { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); transition: transform .15s; }
+.swatch[aria-pressed="true"] span.dot { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
