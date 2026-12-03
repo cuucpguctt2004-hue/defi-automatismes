@@ -542,7 +542,8 @@
   $("exportBtn").addEventListener("click", exporter);
   $("importBtn").addEventListener("click", importer);
   renderRevision();
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // Pas d'installation : on retire un éventuel service worker installé par une version précédente
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
   $("sonBtn").addEventListener("click", () => {
     sonOn = !sonOn;
     try { localStorage.setItem(SON_KEY, sonOn ? "on" : "off"); } catch (e) { /* ignoré */ }

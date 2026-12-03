@@ -63,7 +63,6 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 - **Révision avant contrôle** : elle coche les chapitres, l'appli prépare 20 questions mélangées et chronométrées.
 - **Où j'en suis** : taux de réussite par thème, et un bouton pour s'entraîner sur le thème à renforcer.
 - **Thème Dérivées** : dériver un monôme ou un polynôme de degré 3, nombre dérivé, tangente, variations et extremum.
-- **Installable** : « Ajouter à l'écran d'accueil » donne une icône et l'appli marche hors connexion.
 - **Changer de téléphone** : un code de sauvegarde à copier puis à coller sur le nouvel appareil (aucune donnée n'est envoyée en ligne).
 
 ## Côté fun (appli de Laura)
