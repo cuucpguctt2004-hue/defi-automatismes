@@ -10,8 +10,20 @@
   const screens = ["home", "quiz", "result"];
   const show = (id) => {
     screens.forEach((s) => ($(s).hidden = s !== id));
+    $("tabbar").hidden = id !== "home";
+    document.body.classList.toggle("avec-onglets", id === "home");
     window.scrollTo(0, 0);
   };
+  // ---------- onglets (barre du bas) ----------
+  let ongletActuel = "jouer";
+  function goTab(nom) {
+    ongletActuel = nom;
+    document.querySelectorAll("#home .tab").forEach((t) => (t.hidden = t.dataset.tab !== nom));
+    document.querySelectorAll("#tabbar button").forEach((b) => {
+      if (b.dataset.go === nom) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
 
   // ---------- stockage (protégé : peut échouer en navigation privée) ----------
   const load = () => {
@@ -98,7 +110,9 @@
     victoire() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36]].forEach(([f, t]) => note(f, t, 0.3, 0.16)); note(1047, 0.5, 0.6, 0.14); note(1319, 0.5, 0.6, 0.1); note(1568, 0.5, 0.6, 0.08); },
   };
   const jouer = (nom, ...args) => { if (sonOn) try { SONS[nom](...args); } catch (e) { /* ignoré */ } };
-  function majSonBtn() { const b = $("sonBtn"); if (b) { b.textContent = sonOn ? "🔊" : "🔇"; b.setAttribute("aria-label", sonOn ? "Couper le son" : "Activer le son"); } }
+  function majSonBtn() {
+    const b2 = $("sonBtn2"); if (b2) b2.textContent = sonOn ? "🔊 Son activé · toucher pour couper" : "🔇 Son coupé · toucher pour activer";
+    const b = $("sonBtn"); if (b) { b.textContent = sonOn ? "🔊" : "🔇"; b.setAttribute("aria-label", sonOn ? "Couper le son" : "Activer le son"); } }
 
   function confetti(n = 120) {
     if (reduceMotion()) return;
@@ -187,10 +201,13 @@
   function renderXp() {
     const f = loadFun(), L = niveau(f.xp), lo = seuil(L), hi = seuil(L + 1);
     const today = load().some((h) => h.mode.startsWith("Défi") && dayKey(h.date) === dayKey(new Date()));
-    $("xpCard").innerHTML = `<div class="lvl"><div class="lvlnum">${L}</div><div><div class="lvltitle">${titre(L)}</div>
+    const xpHtml = `<div class="lvl"><div class="lvlnum">${L}</div><div><div class="lvltitle">${titre(L)}</div>
       <div class="lvlsub">Niveau ${L} · ${f.xp} XP · encore ${hi - f.xp} XP pour le niveau ${L + 1}</div></div></div>
       <div class="xpbar"><div style="width:${Math.round(((f.xp - lo) / (hi - lo)) * 100)}%"></div></div>
       ${today ? '<span class="done-today">✅ Défi du jour fait aujourd\'hui</span>' : ""}`;
+    $("xpCard").innerHTML = xpHtml; $("xpCard2").innerHTML = xpHtml;
+    const nb = f.badges.length, tb = document.querySelector('#tabbar [data-go="badges"]');
+    if (tb) tb.dataset.count = nb ? String(nb) : "";
     $("defiBtn").classList.toggle("pulse", !today);
     $("badgeCount").textContent = `${f.badges.length} / ${BADGES.length}`;
     $("badges").innerHTML = BADGES.map((b) => `<div class="badge ${f.badges.includes(b.id) ? "" : "locked"}" title="${b.desc}"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("");
@@ -532,7 +549,7 @@
   $("defiBtn").addEventListener("click", () => start("Défi du jour"));
   $("againBtn").addEventListener("click", () => start(state.mode, state.opts));
   $("backBtn").addEventListener("click", renderHome);
-  $("homeBtn").addEventListener("click", () => { clearInterval(timerId); renderHome(); });
+  $("homeBtn").addEventListener("click", () => { clearInterval(timerId); if (state) state.done = true; renderHome(); goTab("jouer"); });
   $("rappelBtn").addEventListener("click", openRappel);
   $("chronoBtn").addEventListener("click", () => start("Chrono"));
   $("revBtn").addEventListener("click", () => {
@@ -544,15 +561,20 @@
   renderRevision();
   // Pas d'installation : on retire un éventuel service worker installé par une version précédente
   if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
-  $("sonBtn").addEventListener("click", () => {
+  const basculerSon = () => {
     sonOn = !sonOn;
     try { localStorage.setItem(SON_KEY, sonOn ? "on" : "off"); } catch (e) { /* ignoré */ }
     majSonBtn(); if (sonOn) jouer("juste", 1);
-  });
+  };
+  $("sonBtn").addEventListener("click", basculerSon);
+  $("sonBtn2").addEventListener("click", basculerSon);
+  document.querySelectorAll("#tabbar button").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.go)));
+  $("goRevBtn").addEventListener("click", () => { goTab("themes"); setTimeout(() => $("revTitle").scrollIntoView({ behavior: "smooth" }), 50); });
   majSonBtn();
   $("closeRappel").addEventListener("click", closeRappel);
   $("rappel").addEventListener("click", (e) => { if (e.target === $("rappel")) closeRappel(); });
 
   renderSquares();
   renderHome();
+  goTab("jouer");
 })();

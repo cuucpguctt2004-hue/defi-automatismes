@@ -6,8 +6,8 @@
   <title>Défi Automatismes</title>
   <meta name="description" content="Entraînement quotidien aux automatismes de calcul : carrés, fractions, puissances, développement, factorisation.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>x²</text></svg>">
-  <link rel="stylesheet" href="style.css?v=20261204e">
-  <link rel="stylesheet" href="fun.css?v=20261204e">
+  <link rel="stylesheet" href="style.css?v=20261204f">
+  <link rel="stylesheet" href="fun.css?v=20261204f">
   <script>try { var t = localStorage.getItem("defi-automatismes-theme") || "lavande"; if (t !== "ocean") document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = "lavande"; }</script>
 </head>
 <body>
@@ -20,60 +20,72 @@
   </header>
 
   <main id="app">
-    <!-- Accueil -->
+    <!-- Accueil (5 onglets) -->
     <section id="home" class="screen">
-      <h1 id="hello">Salut !</h1>
-      <p class="lead">Quelques minutes par jour pour gagner des points, monter de niveau et débloquer des badges.</p>
-
-      <div class="xpcard" id="xpCard"></div>
-      <div class="stats" id="stats"></div>
-
-      <button class="primary big" id="defiBtn" type="button">
-        Défi du jour
-        <small id="defiInfo">10 questions · chrono</small>
-      </button>
-      <p id="revoirInfo" class="revoir" hidden></p>
-
-      <div class="modes">
-        <button class="modebtn" id="chronoBtn" type="button"><b>⏱️ Contre-la-montre</b><small id="chronoInfo">Un maximum de bonnes réponses en 60 secondes</small></button>
+      <!-- Onglet Jouer -->
+      <div class="tab" data-tab="jouer">
+        <h1 id="hello">Salut !</h1>
+        <div class="xpcard" id="xpCard"></div>
+        <button class="primary big" id="defiBtn" type="button">
+          Défi du jour
+          <small id="defiInfo">10 questions · chrono</small>
+        </button>
+        <p id="revoirInfo" class="revoir" hidden></p>
+        <div class="modes">
+          <button class="modebtn" id="chronoBtn" type="button"><b>⏱️ Contre-la-montre</b><small id="chronoInfo">Un maximum de bonnes réponses en 60 secondes</small></button>
+          <button class="modebtn" id="goRevBtn" type="button"><b>📝 Révision avant contrôle</b><small>20 questions sur les chapitres de ton contrôle</small></button>
+        </div>
+        <div class="stats" id="stats"></div>
       </div>
 
-      <h2>Où j'en suis</h2>
-      <div id="bilan" class="bilan"></div>
-      <button class="ghost" id="faibleBtn" type="button" hidden></button>
+      <!-- Onglet S'entraîner -->
+      <div class="tab" data-tab="themes" hidden>
+        <h1>S'entraîner</h1>
+        <p class="muted small">10 questions sur un seul thème, pour travailler à ton rythme.</p>
+        <div class="themes" id="themes"></div>
+        <h2 id="revTitle">📝 Révision avant contrôle</h2>
+        <p class="muted small">Coche les chapitres de ton contrôle : je te prépare un test de 20 questions mélangées, chronométré.</p>
+        <div class="chks" id="revThemes"></div>
+        <button class="primary" id="revBtn" type="button" disabled>Lancer la révision (20 questions)</button>
+        <h2>Activité</h2>
+        <a class="theme activity" href="suites.html">
+          <b>Les suites en Python</b>
+          <span class="muted small">Calcule les termes d'une suite avec un vrai programme, directement ici.</span>
+        </a>
+      </div>
 
-      <h2>Révision avant contrôle</h2>
-      <p class="muted small">Coche les chapitres de ton contrôle : je te prépare un test de 20 questions mélangées, chronométré.</p>
-      <div class="chks" id="revThemes"></div>
-      <button class="primary" id="revBtn" type="button" disabled>Lancer la révision (20 questions)</button>
+      <!-- Onglet Progrès -->
+      <div class="tab" data-tab="progres" hidden>
+        <h1>Mes progrès</h1>
+        <h2>Où j'en suis</h2>
+        <div id="bilan" class="bilan"></div>
+        <button class="ghost" id="faibleBtn" type="button" hidden></button>
+        <h2>Mon historique</h2>
+        <div id="history" class="history"></div>
+      </div>
 
-      <h2>S'entraîner sur un thème</h2>
-      <div class="themes" id="themes"></div>
+      <!-- Onglet Badges -->
+      <div class="tab" data-tab="badges" hidden>
+        <h1>Mes badges <span class="muted small" id="badgeCount"></span></h1>
+        <div class="badges" id="badges"></div>
+      </div>
 
-      <h2>Activité</h2>
-      <a class="theme activity" href="suites.html">
-        <b>Les suites en Python</b>
-        <span class="muted small">Calcule les termes d'une suite avec un vrai programme, directement ici.</span>
-      </a>
-
-      <h2>Mes badges <span class="muted small" id="badgeCount"></span></h2>
-      <div class="badges" id="badges"></div>
-
-      <h2>Mon style</h2>
-      <div class="swatches" id="swatches"></div>
-
-      <h2>Mon historique</h2>
-      <div id="history" class="history"></div>
-
-      <details class="savebox">
-        <summary>Changer de téléphone ? Sauvegarder ma progression</summary>
-        <p class="muted small">Ta progression (XP, badges, historique) est enregistrée sur cet appareil. Pour la retrouver ailleurs : copie ton code ici, puis colle-le dans l'appli sur ton nouveau téléphone et appuie sur « Restaurer ».</p>
-        <textarea id="saveCode" rows="3" placeholder="Ton code de sauvegarde apparaîtra ici, ou colle un code pour restaurer"></textarea>
-        <div class="row"><button class="ghost" id="exportBtn" type="button">Copier mon code</button><button class="ghost" id="importBtn" type="button">Restaurer</button></div>
-        <p id="saveMsg" class="small"></p>
-      </details>
-      <div hidden>
-      <div id="history-old"></div></div>
+      <!-- Onglet Profil -->
+      <div class="tab" data-tab="profil" hidden>
+        <h1>Mon profil</h1>
+        <div class="xpcard" id="xpCard2"></div>
+        <h2>Mon style</h2>
+        <div class="swatches" id="swatches"></div>
+        <h2>Son</h2>
+        <button class="ghost" id="sonBtn2" type="button"></button>
+        <h2>Changer de téléphone</h2>
+        <div class="savebox">
+          <p class="muted small">Ta progression (XP, badges, historique) est enregistrée sur cet appareil. Pour la retrouver ailleurs : copie ton code ici, puis colle-le dans l'appli sur ton nouveau téléphone et appuie sur « Restaurer ».</p>
+          <textarea id="saveCode" rows="3" placeholder="Ton code de sauvegarde apparaîtra ici, ou colle un code pour restaurer"></textarea>
+          <div class="row"><button class="ghost" id="exportBtn" type="button">Copier mon code</button><button class="ghost" id="importBtn" type="button">Restaurer</button></div>
+          <p id="saveMsg" class="small"></p>
+        </div>
+      </div>
     </section>
 
     <!-- Quiz -->
@@ -118,6 +130,13 @@
       </div>
     </section>
   </main>
+  <nav class="tabbar" id="tabbar" aria-label="Navigation">
+    <button type="button" data-go="jouer" aria-current="page"><span>🎮</span>Jouer</button>
+    <button type="button" data-go="themes"><span>📚</span>S'entraîner</button>
+    <button type="button" data-go="progres"><span>📊</span>Progrès</button>
+    <button type="button" data-go="badges"><span>🏅</span>Badges</button>
+    <button type="button" data-go="profil"><span>⚙️</span>Profil</button>
+  </nav>
 
   <!-- Fiche rappel -->
   <dialog id="rappel">
@@ -204,7 +223,7 @@
     <div class="squares" id="squares"></div>
   </dialog>
 
-  <script src="questions.js?v=20261204e"></script>
-  <script src="app.js?v=20261204e"></script>
+  <script src="questions.js?v=20261204f"></script>
+  <script src="app.js?v=20261204f"></script>
 </body>
 </html>

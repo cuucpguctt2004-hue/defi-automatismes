@@ -59,6 +59,8 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 
 ## Modes et suivi (appli de Laura)
 
+- **Navigation en onglets** (barre en bas, comme une appli) : 🎮 Jouer, 📚 S'entraîner, 📊 Progrès, 🏅 Badges, ⚙️ Profil (style, son, sauvegarde).
+
 - **Contre-la-montre** : un maximum de bonnes réponses en 60 secondes, avec son record.
 - **Révision avant contrôle** : elle coche les chapitres, l'appli prépare 20 questions mélangées et chronométrées.
 - **Où j'en suis** : taux de réussite par thème, et un bouton pour s'entraîner sur le thème à renforcer.
