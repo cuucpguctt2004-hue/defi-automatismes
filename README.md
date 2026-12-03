@@ -57,6 +57,13 @@ suites.html   activité « Les suites en Python »
 pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 ```
 
+## Côté fun (appli de Laura)
+
+- **Points et niveaux** : chaque bonne réponse rapporte des XP (bonus pour les séries, les questions à revoir et le sans-faute). Les niveaux ont des titres, de « Stagiaire du calcul » à « Légende du bac ».
+- **Séries** : 🔥 s'affiche à partir de 2 bonnes réponses d'affilée, avec des confettis à 5 et à 10.
+- **12 badges** à débloquer (Sans faute, En feu, Semaine parfaite, Reine de l'expo…).
+- **Résultat** : étoiles, XP gagnés, passage de niveau et nouveaux badges.
+
 ## Appli de Mihail (3e, français et maths)
 
 Une deuxième appli, dans le dossier `mihail/`, à l'adresse <https://cuucpguctt2004-hue.github.io/defi-automatismes/mihail/>.

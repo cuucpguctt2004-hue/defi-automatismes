@@ -7,6 +7,7 @@
   <meta name="description" content="Entraînement quotidien aux automatismes de calcul : carrés, fractions, puissances, développement, factorisation.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>x²</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fun.css">
 </head>
 <body>
   <header class="topbar">
@@ -20,8 +21,9 @@
     <!-- Accueil -->
     <section id="home" class="screen">
       <h1 id="hello">Salut !</h1>
-      <p class="lead">Quelques minutes par jour suffisent pour que les calculs deviennent automatiques.</p>
+      <p class="lead">Quelques minutes par jour pour gagner des points, monter de niveau et débloquer des badges.</p>
 
+      <div class="xpcard" id="xpCard"></div>
       <div class="stats" id="stats"></div>
 
       <button class="primary big" id="defiBtn" type="button">
@@ -39,6 +41,9 @@
         <span class="muted small">Calcule les termes d'une suite avec un vrai programme, directement ici.</span>
       </a>
 
+      <h2>Mes badges <span class="muted small" id="badgeCount"></span></h2>
+      <div class="badges" id="badges"></div>
+
       <h2>Mon historique</h2>
       <div id="history" class="history"></div>
     </section>
@@ -48,6 +53,7 @@
       <div class="quizhead">
         <span id="qTheme" class="chip"></span>
         <span id="qCount" class="muted"></span>
+        <span id="combo" class="combo" aria-live="polite"></span>
         <span id="qTimer" class="timer" aria-live="off">0:00</span>
       </div>
       <div class="progress"><div id="qBar"></div></div>
@@ -67,11 +73,15 @@
 
     <!-- Résultat -->
     <section id="result" class="screen" hidden>
+      <div class="stars" id="rStars"></div>
       <h1 id="rTitle"></h1>
       <div class="scorebox">
         <div><span id="rScore" class="bignum"></span><span class="muted">score</span></div>
         <div><span id="rTime" class="bignum"></span><span class="muted">temps</span></div>
       </div>
+      <p id="rXp" class="rxp"></p>
+      <div id="rLevel"></div>
+      <div id="rBadges"></div>
       <p id="rMsg" class="lead"></p>
       <div id="rErrors"></div>
       <div class="row">

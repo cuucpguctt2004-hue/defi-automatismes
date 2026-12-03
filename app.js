@@ -32,6 +32,73 @@
   };
   const MAX_REVISIONS = 5;
 
+  // ---------- couche « fun » : points, niveaux, séries, badges ----------
+  const FUN_KEY = "defi-automatismes-fun";
+  const loadFun = () => {
+    let f = {};
+    try { f = JSON.parse(localStorage.getItem(FUN_KEY)) || {}; } catch (e) { f = {}; }
+    return { xp: f.xp || 0, badges: f.badges || [], totalOk: f.totalOk || 0, bestCombo: f.bestCombo || 0, themes: f.themes || [], okByTheme: f.okByTheme || {} };
+  };
+  const saveFun = (f) => { try { localStorage.setItem(FUN_KEY, JSON.stringify(f)); } catch (e) { /* ignoré */ } };
+  const TITRES = ["Stagiaire du calcul", "Codeuse en herbe", "Chasseuse de bugs", "Débogueuse de fractions", "Hackeuse des équations",
+    "Ingénieure des suites", "Experte des dérivées", "Maîtresse des exponentielles", "Légende du bac"];
+  const seuil = (L) => 25 * L * (L - 1); // XP nécessaire pour atteindre le niveau L
+  const niveau = (xp) => { let L = 1; while (xp >= seuil(L + 1)) L++; return L; };
+  const titre = (L) => TITRES[Math.min(L, TITRES.length) - 1];
+  const BADGES = [
+    { id: "premier", ico: "🚀", nom: "Premier pas", desc: "Terminer une première séance", test: (c) => c.hist.length >= 1 },
+    { id: "sansfaute", ico: "💯", nom: "Sans faute", desc: "Toutes les réponses justes", test: (c) => c.score === c.total },
+    { id: "feu", ico: "🔥", nom: "En feu", desc: "5 bonnes réponses d'affilée", test: (c) => c.maxCombo >= 5 },
+    { id: "inarretable", ico: "⚡", nom: "Inarrêtable", desc: "10 bonnes réponses d'affilée", test: (c) => c.maxCombo >= 10 },
+    { id: "reguliere", ico: "📅", nom: "Régulière", desc: "3 jours d'affilée", test: (c) => c.streak >= 3 },
+    { id: "semaine", ico: "🏆", nom: "Semaine parfaite", desc: "7 jours d'affilée", test: (c) => c.streak >= 7 },
+    { id: "eclair", ico: "⏱️", nom: "Éclair", desc: "8/10 ou plus en moins de 3 min", test: (c) => c.time < 180 && c.score >= 0.8 * c.total },
+    { id: "revanche", ico: "🎯", nom: "Revanche", desc: "Réussir 3 questions « à revoir »", test: (c) => c.reussiesRevues >= 3 },
+    { id: "exploratrice", ico: "🧭", nom: "Exploratrice", desc: "Essayer 5 thèmes différents", test: (c) => c.fun.themes.length >= 5 },
+    { id: "centurion", ico: "💪", nom: "Centurion", desc: "100 bonnes réponses au total", test: (c) => c.fun.totalOk >= 100 },
+    { id: "expo", ico: "📈", nom: "Reine de l'expo", desc: "20 bonnes réponses sur l'exponentielle", test: (c) => (c.fun.okByTheme["Exponentielle"] || 0) >= 20 },
+    { id: "infini", ico: "♾️", nom: "Vers l'infini", desc: "20 bonnes réponses sur les limites", test: (c) => (c.fun.okByTheme["Limites"] || 0) >= 20 },
+  ];
+  const BRAVO = ["Bravo !", "Trop forte !", "Yes !", "Parfait !", "Excellent !", "Bien vu !", "Impeccable !", "Ça, c'est fait ✔"];
+  const OUPS = ["Pas tout à fait.", "Presque !", "Oups, pas cette fois.", "Pas grave, c'est comme ça qu'on apprend."];
+  const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function confetti(n = 120) {
+    if (reduceMotion()) return;
+    const cv = document.createElement("canvas"); cv.id = "confetti";
+    cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+    const ctx = cv.getContext("2d"), cols = ["#ffd166", "#ef476f", "#06d6a0", "#4a87c4", "#7b5ea7", "#f4a261"];
+    const ps = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.3,
+      vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 5, a: Math.random() * 6, c: pickOne(cols) }));
+    const t0 = performance.now();
+    (function frame(t) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.a += 0.15;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+      if (t - t0 < 2200) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+  function floatXp(n, el) {
+    if (!el || reduceMotion()) return;
+    const r = el.getBoundingClientRect(), f = document.createElement("div");
+    f.className = "xpfloat"; f.textContent = `+${n} XP`;
+    f.style.left = `${r.left + r.width / 2 - 25}px`; f.style.top = `${r.top - 10}px`;
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  }
+  function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function renderXp() {
+    const f = loadFun(), L = niveau(f.xp), lo = seuil(L), hi = seuil(L + 1);
+    const today = load().some((h) => h.mode.startsWith("Défi") && dayKey(h.date) === dayKey(new Date()));
+    $("xpCard").innerHTML = `<div class="lvl"><div class="lvlnum">${L}</div><div><div class="lvltitle">${titre(L)}</div>
+      <div class="lvlsub">Niveau ${L} · ${f.xp} XP · encore ${hi - f.xp} XP pour le niveau ${L + 1}</div></div></div>
+      <div class="xpbar"><div style="width:${Math.round(((f.xp - lo) / (hi - lo)) * 100)}%"></div></div>
+      ${today ? '<span class="done-today">✅ Défi du jour fait aujourd\'hui</span>' : ""}`;
+    $("defiBtn").classList.toggle("pulse", !today);
+    $("badgeCount").textContent = `${f.badges.length} / ${BADGES.length}`;
+    $("badges").innerHTML = BADGES.map((b) => `<div class="badge ${f.badges.includes(b.id) ? "" : "locked"}" title="${b.desc}"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("");
+  }
+
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const dayKey = (d) => {
     const x = new Date(d);
@@ -65,6 +132,7 @@
     $("revoirInfo").textContent = prog.aRevoir.length === 1
       ? "1 question ratée reviendra dans ton prochain défi."
       : `${prog.aRevoir.length} questions ratées reviendront dans tes prochains défis (${MAX_REVISIONS} maximum par séance).`;
+    renderXp();
     $("stats").innerHTML = `
       <div class="stat"><span class="bignum">${s}</span><span class="muted">jour${s > 1 ? "s" : ""} d'affilée</span></div>
       <div class="stat"><span class="bignum">${bestScore === null ? "–" : bestScore}</span><span class="muted">meilleur défi</span></div>
@@ -108,7 +176,8 @@
       .slice(0, MAX_REVISIONS)
       .map((q) => ({ ...Gen.revive(q), review: true }));
     qs = [...revisions, ...qs];
-    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false };
+    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false, combo: 0, maxCombo: 0, xpGain: 0, okThemes: {} };
+    $("combo").textContent = "";
     clearInterval(timerId);
     timerId = setInterval(() => {
       $("qTimer").textContent = fmtTime(Math.floor((Date.now() - state.t0) / 1000));
@@ -161,8 +230,23 @@
 
   function record(ok, q, given) {
     state.answered = true;
-    if (ok) state.score++;
-    else state.errors.push({ q, given });
+    if (ok) {
+      state.score++;
+      state.combo++;
+      state.maxCombo = Math.max(state.maxCombo, state.combo);
+      const gain = 10 + (state.combo >= 3 ? 5 : 0) + (q.review ? 5 : 0);
+      state.xpGain += gain;
+      state.okThemes[q.theme] = (state.okThemes[q.theme] || 0) + 1;
+      floatXp(gain, $("qPrompt"));
+      anim(document.querySelector("#quiz .card"), "pop");
+      if (state.combo === 5 || state.combo === 10) confetti(60);
+    } else {
+      state.errors.push({ q, given });
+      state.combo = 0;
+      anim(document.querySelector("#quiz .card"), "shake");
+    }
+    $("combo").textContent = state.combo >= 2 ? `🔥 ×${state.combo}` : "";
+    if (state.combo >= 2) anim($("combo"), "bump");
     // Mise à jour de la liste « à revoir »
     const prog = loadProg();
     const idx = prog.aRevoir.findIndex((r) => r.prompt === q.prompt);
@@ -192,9 +276,9 @@
     if (ok) {
       const note = q.theme === "Fractions" && !Gen.isReduced(p) && p.d !== 1
         ? `<p class="small">Pense à simplifier : la forme irréductible est ${good}.</p>` : "";
-      feedback(true, `<p><b>Bravo !</b></p>${note}<p class="small">${q.explain}</p>`);
+      feedback(true, `<p><b>${state.combo >= 3 ? `🔥 Série de ${state.combo} ! ` : ""}${pickOne(BRAVO)}</b></p>${note}<p class="small">${q.explain}</p>`);
     } else {
-      feedback(false, `<p><b>Pas tout à fait.</b> La bonne réponse est ${good}.</p><p class="small">${q.explain}</p>`);
+      feedback(false, `<p><b>${pickOne(OUPS)}</b> La bonne réponse est ${good}.</p><p class="small">${q.explain}</p>`);
     }
   }
 
@@ -209,8 +293,8 @@
     });
     if (!c.correct) btns[k].classList.add("bad");
     record(c.correct, q, c.html);
-    if (c.correct) feedback(true, `<p><b>Bravo !</b></p><p class="small">${q.explain}</p>`);
-    else feedback(false, `<p><b>Pas tout à fait.</b> ${c.why || ""}</p><p class="small">${q.explain}</p>`);
+    if (c.correct) feedback(true, `<p><b>${state.combo >= 3 ? `🔥 Série de ${state.combo} ! ` : ""}${pickOne(BRAVO)}</b></p><p class="small">${q.explain}</p>`);
+    else feedback(false, `<p><b>${pickOne(OUPS)}</b> ${c.why || ""}</p><p class="small">${q.explain}</p>`);
   }
 
   function next() {
@@ -232,6 +316,30 @@
     if (state.jour && state.jour === prog.joursFaits + 1) prog.joursFaits = state.jour;
     prog.vus.push(...state.qs.map((q) => q.prompt));
     saveProg(prog);
+
+    // Points, niveau et badges
+    const fun = loadFun();
+    const L0 = niveau(fun.xp);
+    if (state.score === total) state.xpGain += 20;
+    fun.xp += state.xpGain;
+    fun.totalOk += state.score;
+    fun.bestCombo = Math.max(fun.bestCombo, state.maxCombo);
+    if (state.mode !== "Défi du jour" && !fun.themes.includes(state.mode)) fun.themes.push(state.mode);
+    for (const [t, n] of Object.entries(state.okThemes)) fun.okByTheme[t] = (fun.okByTheme[t] || 0) + n;
+    const ctx = { hist, fun, score: state.score, total, time, maxCombo: state.maxCombo, reussiesRevues: state.reussiesRevues, streak: streak(hist) };
+    const nouveaux = BADGES.filter((b) => !fun.badges.includes(b.id) && b.test(ctx));
+    fun.badges.push(...nouveaux.map((b) => b.id));
+    saveFun(fun);
+    const L1 = niveau(fun.xp);
+    const pct = state.score / total;
+    const nbStars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
+    $("rStars").innerHTML = [0, 1, 2].map((k) => `<span class="${k < nbStars ? "on" : "off"}">★</span>`).join("");
+    $("rXp").textContent = `+${state.xpGain} XP${state.score === total ? " (dont 20 de bonus sans faute)" : ""}${state.maxCombo >= 3 ? ` · meilleure série : ${state.maxCombo}` : ""}`;
+    $("rLevel").innerHTML = L1 > L0 ? `<div class="levelup">🎉 Niveau ${L1} atteint : ${titre(L1)} !</div>` : "";
+    $("rBadges").innerHTML = nouveaux.length
+      ? `<h2>Nouveau${nouveaux.length > 1 ? "x" : ""} badge${nouveaux.length > 1 ? "s" : ""} !</h2><div class="badges">${nouveaux.map((b) => `<div class="badge new"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("")}</div>`
+      : "";
+    if (pct >= 0.8 || L1 > L0 || nouveaux.length) setTimeout(() => confetti(), 250);
 
     $("qBar").style.width = "100%";
     $("rTitle").textContent = state.score === total ? "Sans faute !" : state.score >= total * 0.7 ? "Bien joué !" : "C'est en s'entraînant qu'on progresse !";
