@@ -53,3 +53,23 @@ html[data-theme="neon"] .levelup { background: #3a2f14; color: #ffd98a; }
 .swatch { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); font: inherit; font-size: .75rem; }
 .swatch span.dot { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); transition: transform .15s; }
 .swatch[aria-pressed="true"] span.dot { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
+/* ---------- Modes, bilan, révision, sauvegarde ---------- */
+.modes { margin: 12px 0 4px; }
+.modebtn { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius); border: 2px solid var(--accent-2);
+  background: var(--accent-soft); color: var(--accent); font: inherit; cursor: pointer; }
+.modebtn b { font-size: 1.05rem; } .modebtn small { color: var(--muted); }
+.timer.urgent { color: var(--ko); animation: pop .5s ease infinite; }
+.bilan { display: grid; gap: 7px; margin-bottom: 8px; }
+.bilanrow { display: grid; grid-template-columns: 9.5em 1fr 3em; align-items: center; gap: 8px; font-size: .88rem; }
+.bbar { height: 10px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+.bbar span { display: block; height: 100%; border-radius: 99px; }
+.bbar .fort { background: var(--ok); } .bbar .moyen { background: #f4b400; } .bbar .faible { background: var(--accent-2); }
+.br { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.chks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.chk { cursor: pointer; } .chk input { position: absolute; opacity: 0; pointer-events: none; }
+.chk span { display: inline-block; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: .85rem; }
+.chk input:checked + span { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.chk input:focus-visible + span { outline: 3px solid var(--accent-2); }
+.savebox { margin: 24px 0 8px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.savebox summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.savebox textarea { width: 100%; font: inherit; font-size: .8rem; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); margin: 8px 0; }

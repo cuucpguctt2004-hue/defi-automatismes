@@ -37,7 +37,7 @@
   const loadFun = () => {
     let f = {};
     try { f = JSON.parse(localStorage.getItem(FUN_KEY)) || {}; } catch (e) { f = {}; }
-    return { xp: f.xp || 0, badges: f.badges || [], totalOk: f.totalOk || 0, bestCombo: f.bestCombo || 0, themes: f.themes || [], okByTheme: f.okByTheme || {} };
+    return { xp: f.xp || 0, badges: f.badges || [], totalOk: f.totalOk || 0, bestCombo: f.bestCombo || 0, themes: f.themes || [], okByTheme: f.okByTheme || {}, tryByTheme: f.tryByTheme || {}, chronoBest: f.chronoBest || 0 };
   };
   const saveFun = (f) => { try { localStorage.setItem(FUN_KEY, JSON.stringify(f)); } catch (e) { /* ignoré */ } };
   const TITRES = ["Stagiaire du calcul", "Codeuse en herbe", "Chasseuse de bugs", "Débogueuse de fractions", "Hackeuse des équations",
@@ -46,17 +46,19 @@
   const niveau = (xp) => { let L = 1; while (xp >= seuil(L + 1)) L++; return L; };
   const titre = (L) => TITRES[Math.min(L, TITRES.length) - 1];
   const BADGES = [
-    { id: "premier", ico: "🚀", nom: "Premier pas", desc: "Terminer une première séance", test: (c) => c.hist.length >= 1 },
+    { id: "premier", ico: "🌱", nom: "Premier pas", desc: "Terminer une première séance", test: (c) => c.hist.length >= 1 },
     { id: "sansfaute", ico: "💯", nom: "Sans faute", desc: "Toutes les réponses justes", test: (c) => c.score === c.total },
     { id: "feu", ico: "🔥", nom: "En feu", desc: "5 bonnes réponses d'affilée", test: (c) => c.maxCombo >= 5 },
     { id: "inarretable", ico: "⚡", nom: "Inarrêtable", desc: "10 bonnes réponses d'affilée", test: (c) => c.maxCombo >= 10 },
     { id: "reguliere", ico: "📅", nom: "Régulière", desc: "3 jours d'affilée", test: (c) => c.streak >= 3 },
     { id: "semaine", ico: "🏆", nom: "Semaine parfaite", desc: "7 jours d'affilée", test: (c) => c.streak >= 7 },
-    { id: "eclair", ico: "⏱️", nom: "Éclair", desc: "8/10 ou plus en moins de 3 min", test: (c) => c.time < 180 && c.score >= 0.8 * c.total },
+    { id: "eclair", ico: "⏱️", nom: "Éclair", desc: "8/10 ou plus en moins de 3 min", test: (c) => c.mode !== "Chrono" && c.time < 180 && c.score >= 0.8 * c.total },
     { id: "revanche", ico: "🎯", nom: "Revanche", desc: "Réussir 3 questions « à revoir »", test: (c) => c.reussiesRevues >= 3 },
     { id: "exploratrice", ico: "🧭", nom: "Exploratrice", desc: "Essayer 5 thèmes différents", test: (c) => c.fun.themes.length >= 5 },
     { id: "centurion", ico: "💪", nom: "Centurion", desc: "100 bonnes réponses au total", test: (c) => c.fun.totalOk >= 100 },
     { id: "expo", ico: "📈", nom: "Reine de l'expo", desc: "20 bonnes réponses sur l'exponentielle", test: (c) => (c.fun.okByTheme["Exponentielle"] || 0) >= 20 },
+    { id: "fusee", ico: "🚀", nom: "Fusée", desc: "15 bonnes réponses en contre-la-montre", test: (c) => c.mode === "Chrono" && c.score >= 15 },
+    { id: "studieuse", ico: "📚", nom: "Studieuse", desc: "Faire une révision avant contrôle", test: (c) => c.mode === "Révision" },
     { id: "infini", ico: "♾️", nom: "Vers l'infini", desc: "20 bonnes réponses sur les limites", test: (c) => (c.fun.okByTheme["Limites"] || 0) >= 20 },
   ];
   const BRAVO = ["Bravo !", "Trop forte !", "Yes !", "Parfait !", "Excellent !", "Bien vu !", "Impeccable !", "Ça, c'est fait ✔"];
@@ -143,6 +145,45 @@
     $("swatches").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { appliquerTheme(b.dataset.t); jouer("juste", 1); }));
   }
 
+  // ---------- où j'en suis : réussite par thème ----------
+  function renderBilan() {
+    const f = loadFun();
+    const rows = Object.keys(f.tryByTheme).filter((t) => Gen.THEMES[t] && f.tryByTheme[t] > 0)
+      .map((t) => ({ t, n: f.tryByTheme[t], r: Math.round(100 * (f.okByTheme[t] || 0) / f.tryByTheme[t]) }))
+      .sort((a, b) => a.r - b.r);
+    if (!rows.length) { $("bilan").innerHTML = `<p class="muted small">Fais quelques défis : tu verras ici tes points forts et ce qu'il reste à renforcer.</p>`; $("faibleBtn").hidden = true; return; }
+    $("bilan").innerHTML = rows.map(({ t, n, r }) => `<div class="bilanrow"><span class="bt">${t}</span>
+      <span class="bbar"><span style="width:${r}%" class="${r >= 80 ? "fort" : r >= 50 ? "moyen" : "faible"}"></span></span><span class="br">${r} %</span></div>`).join("")
+      + `<p class="muted small">Calculé sur toutes tes réponses. Les thèmes en haut sont ceux à renforcer en priorité.</p>`;
+    const faible = rows.find((x) => x.n >= 5 && x.r < 80);
+    $("faibleBtn").hidden = !faible;
+    if (faible) { $("faibleBtn").textContent = `S'entraîner sur « ${faible.t} »`; $("faibleBtn").onclick = () => start(faible.t); }
+  }
+  // ---------- révision avant contrôle ----------
+  function renderRevision() {
+    $("revThemes").innerHTML = Object.keys(Gen.THEMES).map((t) => `<label class="chk"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
+    const maj = () => { $("revBtn").disabled = !$("revThemes").querySelectorAll("input:checked").length; };
+    $("revThemes").querySelectorAll("input").forEach((i) => i.addEventListener("change", maj)); maj();
+  }
+  // ---------- sauvegarde / restauration (changer de téléphone, sans serveur) ----------
+  const KEYS = [STORE_KEY, PROG_KEY, FUN_KEY, "defi-automatismes-theme", "defi-automatismes-son"];
+  function exporter() {
+    const data = {}; KEYS.forEach((k) => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) { /* ignoré */ } });
+    if (data[PROG_KEY]) { try { const pr = JSON.parse(data[PROG_KEY]); pr.vus = []; data[PROG_KEY] = JSON.stringify(pr); } catch (e) { /* ignoré */ } } // allège le code
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    $("saveCode").value = code; $("saveCode").select();
+    const ok = () => { $("saveMsg").textContent = "Code copié ! Garde-le (dans tes notes par exemple) et colle-le sur ton nouveau téléphone."; };
+    const ko = () => { $("saveMsg").textContent = "Copie ce code (il est sélectionné) et garde-le précieusement."; };
+    try { navigator.clipboard.writeText(code).then(ok, ko); } catch (e) { ko(); }
+  }
+  function importer() {
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob($("saveCode").value.trim()))));
+      Object.entries(data).forEach(([k, v]) => { if (KEYS.includes(k)) localStorage.setItem(k, v); });
+      $("saveMsg").textContent = "Progression restaurée ✔"; location.reload();
+    } catch (e) { $("saveMsg").textContent = "Ce code ne fonctionne pas. Vérifie que tu l'as copié en entier."; }
+  }
+
   function renderXp() {
     const f = loadFun(), L = niveau(f.xp), lo = seuil(L), hi = seuil(L + 1);
     const today = load().some((h) => h.mode.startsWith("Défi") && dayKey(h.date) === dayKey(new Date()));
@@ -190,6 +231,8 @@
       : `${prog.aRevoir.length} questions ratées reviendront dans tes prochains défis (${MAX_REVISIONS} maximum par séance).`;
     renderXp();
     renderSwatches();
+    renderBilan();
+    $("chronoInfo").textContent = loadFun().chronoBest ? `Ton record : ${loadFun().chronoBest} bonnes réponses en 60 s` : "Un maximum de bonnes réponses en 60 secondes";
     $("stats").innerHTML = `
       <div class="stat"><span class="bignum">${s}</span><span class="muted">jour${s > 1 ? "s" : ""} d'affilée</span></div>
       <div class="stat"><span class="bignum">${bestScore === null ? "–" : bestScore}</span><span class="muted">meilleur défi</span></div>
@@ -214,7 +257,8 @@
   let state = null;
   let timerId = null;
 
-  function start(mode) {
+  const CHRONO_THEMES = ["Carrés", "Fractions", "Nombres négatifs", "Puissances", "Exponentielle", "Limites", "Dérivées", "Équations"];
+  function start(mode, opts = {}) {
     const prog = loadProg();
     const avoid = new Set(prog.vus);
     let qs, jour = null;
@@ -223,22 +267,35 @@
       qs = Gen.programme(jour);
     } else if (mode === "Défi du jour") {
       qs = Gen.defiDuJour(avoid);
+    } else if (mode === "Révision") {
+      const ts = opts.themes; qs = [];
+      ts.forEach((t, k) => { const n = Math.floor(20 / ts.length) + (k < 20 % ts.length ? 1 : 0); if (n) qs.push(...Gen.serieTheme(t, n, avoid)); });
+      qs = qs.sort(() => Math.random() - 0.5);
+    } else if (mode === "Chrono") {
+      qs = [Gen.fresh(Gen.THEMES[pickOne(CHRONO_THEMES)], avoid)];
     } else {
       qs = Gen.serieTheme(mode, 10, avoid);
     }
     // Les questions ratées précédemment reviennent en début de séance
     const prompts = new Set(qs.map((q) => q.prompt));
     const revisions = prog.aRevoir
-      .filter((q) => (mode === "Défi du jour" || q.theme === mode) && !prompts.has(q.prompt))
+      .filter((q) => mode !== "Chrono" && mode !== "Révision" && (mode === "Défi du jour" || q.theme === mode) && !prompts.has(q.prompt))
       .slice(0, MAX_REVISIONS)
       .map((q) => ({ ...Gen.revive(q), review: true }));
     qs = [...revisions, ...qs];
-    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false, combo: 0, maxCombo: 0, xpGain: 0, okThemes: {} };
+    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false, combo: 0, maxCombo: 0, xpGain: 0, okThemes: {}, tryThemes: {}, chrono: mode === "Chrono", avoid, done: false, opts };
     $("combo").textContent = "";
     clearInterval(timerId);
     timerId = setInterval(() => {
-      $("qTimer").textContent = fmtTime(Math.floor((Date.now() - state.t0) / 1000));
-    }, 500);
+      const el = Math.floor((Date.now() - state.t0) / 1000);
+      if (state.chrono) {
+        const reste = Math.max(0, 60 - el);
+        $("qTimer").textContent = fmtTime(reste);
+        $("qTimer").classList.toggle("urgent", reste <= 10);
+        $("qBar").style.width = `${((Date.now() - state.t0) / 600)}%`;
+        if (reste <= 0 && !state.done) finish();
+      } else $("qTimer").textContent = fmtTime(el);
+    }, 250);
     $("qTimer").textContent = "0:00";
     show("quiz");
     renderQuestion();
@@ -249,8 +306,11 @@
     state.answered = false;
     $("qTheme").textContent = q.review ? `À revoir · ${q.theme}` : q.theme;
     $("qTheme").classList.toggle("review", !!q.review);
-    $("qCount").textContent = `Question ${state.i + 1} / ${state.qs.length}`;
-    $("qBar").style.width = `${(state.i / state.qs.length) * 100}%`;
+    if (state.chrono) $("qCount").textContent = `⏱️ Contre-la-montre · ${state.score} juste${state.score > 1 ? "s" : ""}`;
+    else {
+      $("qCount").textContent = `Question ${state.i + 1} / ${state.qs.length}`;
+      $("qBar").style.width = `${(state.i / state.qs.length) * 100}%`;
+    }
     $("qPrompt").innerHTML = q.prompt;
     $("feedback").hidden = true;
     $("nextBtn").hidden = true;
@@ -275,8 +335,15 @@
     }
   }
 
-  function feedback(ok, html) {
+  function feedback(ok, html, court) {
     const f = $("feedback");
+    if (state.chrono) {
+      f.className = "feedback " + (ok ? "ok" : "ko");
+      f.innerHTML = ok ? "<p><b>✔ Juste !</b></p>" : `<p><b>✘</b> Réponse : ${court}</p>`;
+      f.hidden = false; $("nextBtn").hidden = true;
+      setTimeout(() => { if (!state.done) next(); }, ok ? 450 : 1300);
+      return;
+    }
     f.className = "feedback " + (ok ? "ok" : "ko");
     f.innerHTML = html;
     f.hidden = false;
@@ -287,6 +354,7 @@
 
   function record(ok, q, given) {
     state.answered = true;
+    state.tryThemes[q.theme] = (state.tryThemes[q.theme] || 0) + 1;
     if (ok) {
       state.score++;
       state.combo++;
@@ -334,6 +402,7 @@
     const ok = Gen.sameValue(p, q.answer);
     const good = q.display || Gen.frac(q.answer.n, q.answer.d);
     record(ok, q, Gen.frac(p.n, p.d));
+    if (state.chrono) return feedback(ok, "", good);
     if (ok) {
       const note = q.theme === "Fractions" && !Gen.isReduced(p) && p.d !== 1
         ? `<p class="small">Pense à simplifier : la forme irréductible est ${good}.</p>` : "";
@@ -354,23 +423,30 @@
     });
     if (!c.correct) btns[k].classList.add("bad");
     record(c.correct, q, c.html);
+    if (state.chrono) return feedback(c.correct, "", q.choices.find((x) => x.correct).html);
     if (c.correct) feedback(true, `<p><b>${state.combo >= 3 ? `🔥 Série de ${state.combo} ! ` : ""}${pickOne(BRAVO)}</b></p><p class="small">${q.explain}</p>`);
     else feedback(false, `<p><b>${pickOne(OUPS)}</b> ${c.why || ""}</p><p class="small">${q.explain}</p>`);
   }
 
   function next() {
+    if (state.done) return;
+    if (state.chrono) state.qs.push(Gen.fresh(Gen.THEMES[pickOne(CHRONO_THEMES)], state.avoid));
     state.i++;
     if (state.i < state.qs.length) renderQuestion();
     else finish();
   }
 
   function finish() {
+    if (state.done) return;
+    state.done = true;
     clearInterval(timerId);
-    const time = Math.floor((Date.now() - state.t0) / 1000);
+    $("qTimer").classList.remove("urgent");
+    const time = state.chrono ? 60 : Math.floor((Date.now() - state.t0) / 1000);
+    if (state.chrono) state.qs = state.qs.slice(0, state.i + (state.answered ? 1 : 0));
     const total = state.qs.length;
     const hist = load();
     const prevBest = hist.filter((h) => h.mode.startsWith(state.mode === "Défi du jour" ? "Défi" : state.mode) && h.score === h.total).sort((a, b) => a.time - b.time)[0];
-    const label = state.jour ? `Défi · jour ${state.jour}` : state.mode;
+    const label = state.jour ? `Défi · jour ${state.jour}` : state.mode === "Chrono" ? "Contre-la-montre" : state.mode;
     hist.push({ date: new Date().toISOString(), mode: label, score: state.score, total, time });
     save(hist);
     const prog = loadProg();
@@ -387,20 +463,25 @@
     fun.bestCombo = Math.max(fun.bestCombo, state.maxCombo);
     if (state.mode !== "Défi du jour" && !fun.themes.includes(state.mode)) fun.themes.push(state.mode);
     for (const [t, n] of Object.entries(state.okThemes)) fun.okByTheme[t] = (fun.okByTheme[t] || 0) + n;
-    const ctx = { hist, fun, score: state.score, total, time, maxCombo: state.maxCombo, reussiesRevues: state.reussiesRevues, streak: streak(hist) };
+    for (const [t, n] of Object.entries(state.tryThemes)) fun.tryByTheme[t] = (fun.tryByTheme[t] || 0) + n;
+    const ancienRecord = fun.chronoBest;
+    if (state.chrono) fun.chronoBest = Math.max(fun.chronoBest, state.score);
+    const ctx = { mode: state.mode, hist, fun, score: state.score, total, time, maxCombo: state.maxCombo, reussiesRevues: state.reussiesRevues, streak: streak(hist) };
     const nouveaux = BADGES.filter((b) => !fun.badges.includes(b.id) && b.test(ctx));
     fun.badges.push(...nouveaux.map((b) => b.id));
     saveFun(fun);
     const L1 = niveau(fun.xp);
     const pct = state.score / total;
-    const nbStars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
+    const nbStars = state.chrono ? (state.score >= 15 ? 3 : state.score >= 10 ? 2 : state.score >= 5 ? 1 : 0)
+      : pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
     $("rStars").innerHTML = [0, 1, 2].map((k) => `<span class="${k < nbStars ? "on" : "off"}">★</span>`).join("");
     $("rXp").textContent = `+${state.xpGain} XP${state.score === total ? " (dont 20 de bonus sans faute)" : ""}${state.maxCombo >= 3 ? ` · meilleure série : ${state.maxCombo}` : ""}`;
     $("rLevel").innerHTML = L1 > L0 ? `<div class="levelup">🎉 Niveau ${L1} atteint : ${titre(L1)} !</div>` : "";
     $("rBadges").innerHTML = nouveaux.length
       ? `<h2>Nouveau${nouveaux.length > 1 ? "x" : ""} badge${nouveaux.length > 1 ? "s" : ""} !</h2><div class="badges">${nouveaux.map((b) => `<div class="badge new"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("")}</div>`
       : "";
-    if (pct >= 0.8 || L1 > L0 || nouveaux.length) { setTimeout(() => confetti(), 250); jouer("victoire"); }
+    const recordChrono = state.chrono && state.score > ancienRecord && state.score > 0;
+    if ((state.chrono ? recordChrono || state.score >= 10 : pct >= 0.8) || L1 > L0 || nouveaux.length) { setTimeout(() => confetti(), 250); jouer("victoire"); }
 
     $("qBar").style.width = "100%";
     $("rTitle").textContent = state.score === total ? "Sans faute !" : state.score >= total * 0.7 ? "Bien joué !" : "C'est en s'entraînant qu'on progresse !";
@@ -412,6 +493,11 @@
     else msg = "Relis les corrections ci-dessous, puis réessaie demain : tu verras la différence.";
     if (state.nbRevues) msg += ` Questions à revoir réussies : ${state.reussiesRevues} sur ${state.nbRevues}.`;
     if (state.errors.length) msg += " Les questions ratées reviendront au prochain défi.";
+    if (state.chrono) {
+      $("rTitle").textContent = `⏱️ ${state.score} bonne${state.score > 1 ? "s" : ""} réponse${state.score > 1 ? "s" : ""} en 60 s`;
+      msg = recordChrono ? "Nouveau record ! 🎉" : ancienRecord ? `Ton record : ${ancienRecord}. Tu y es presque !` : "Premier essai : relance pour battre ton score !";
+      if (state.errors.length) msg += " Les questions ratées reviendront dans ton prochain défi.";
+    }
     $("rMsg").textContent = msg;
 
     $("rErrors").innerHTML = state.errors.length
@@ -444,10 +530,19 @@
   $("inputForm").addEventListener("submit", answerInput);
   $("nextBtn").addEventListener("click", next);
   $("defiBtn").addEventListener("click", () => start("Défi du jour"));
-  $("againBtn").addEventListener("click", () => start(state.mode));
+  $("againBtn").addEventListener("click", () => start(state.mode, state.opts));
   $("backBtn").addEventListener("click", renderHome);
   $("homeBtn").addEventListener("click", () => { clearInterval(timerId); renderHome(); });
   $("rappelBtn").addEventListener("click", openRappel);
+  $("chronoBtn").addEventListener("click", () => start("Chrono"));
+  $("revBtn").addEventListener("click", () => {
+    const ts = [...$("revThemes").querySelectorAll("input:checked")].map((i) => i.value);
+    if (ts.length) start("Révision", { themes: ts });
+  });
+  $("exportBtn").addEventListener("click", exporter);
+  $("importBtn").addEventListener("click", importer);
+  renderRevision();
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   $("sonBtn").addEventListener("click", () => {
     sonOn = !sonOn;
     try { localStorage.setItem(SON_KEY, sonOn ? "on" : "off"); } catch (e) { /* ignoré */ }

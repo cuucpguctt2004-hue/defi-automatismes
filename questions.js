@@ -1009,6 +1009,64 @@
       shuffle(pool).map((v) => ({ html: v, why: "Remplace chaque morceau par sa limite, en faisant attention aux signes." })), why);
   }
 
+  // ---------- 13. Dérivées ----------
+  // Polynôme à partir de [coef, exposant] (termes de degré décroissant)
+  function termes(ts) {
+    let out = "";
+    ts.filter(([c]) => c !== 0).forEach(([c, e], k) => {
+      const abs = Math.abs(c), sign = c < 0 ? MINUS : "+";
+      const corps = e === 0 ? String(abs) : `${abs === 1 ? "" : abs}x${e > 1 ? `<sup>${e}</sup>` : ""}`;
+      out += k === 0 ? (c < 0 ? MINUS : "") + corps : ` ${sign} ${corps}`;
+    });
+    return out || "0";
+  }
+  function derivees() {
+    const T = "Dérivées";
+    const kind = pick(["monome", "monome", "poly", "poly", "nombre", "tangente", "variations", "extremum"]);
+    if (kind === "monome") {
+      const a = nz2(9), n = rnd(2, 5);
+      return qcm(T, `Dérive : f(x) = ${termes([[a, n]])}`, { html: `f ′(x) = ${termes([[n * a, n - 1]])}` },
+        [{ html: `f ′(x) = ${termes([[a, n - 1]])}`, why: `On multiplie aussi le coefficient par l'exposant ${n}.` },
+         { html: `f ′(x) = ${termes([[n * a, n]])}`, why: "On baisse l'exposant de 1." },
+         { html: `f ′(x) = ${termes([[a * (n - 1), n - 1]])}`, why: `On multiplie par l'exposant de départ (${n}), pas par ${n - 1}.` },
+         { html: `f ′(x) = ${termes([[n * a, n + 1]])}`, why: "L'exposant diminue de 1, il n'augmente pas." }],
+        `(x<sup>n</sup>)′ = n x<sup>n−1</sup>, donc (${termes([[a, n]])})′ = ${n} × ${par2(a)} ${termes([[1, n - 1]])} = ${termes([[n * a, n - 1]])}.`);
+    }
+    if (kind === "poly") {
+      const a = nz2(5), b = nz(-6, 6), c = nz(-9, 9), d = nz(-9, 9);
+      const f = termes([[a, 3], [b, 2], [c, 1], [d, 0]]), fp = termes([[3 * a, 2], [2 * b, 1], [c, 0]]);
+      return qcm(T, `Dérive : f(x) = ${f}`, { html: `f ′(x) = ${fp}` },
+        [{ html: `f ′(x) = ${termes([[3 * a, 2], [2 * b, 1], [c + d, 0]])}`, why: `La dérivée d'une constante (${num(d)}) vaut 0.` },
+         { html: `f ′(x) = ${termes([[a, 2], [b, 1], [c, 0]])}`, why: "On multiplie chaque coefficient par l'exposant : 3 pour x³, 2 pour x²." },
+         { html: `f ′(x) = ${termes([[3 * a, 2], [-2 * b, 1], [c, 0]])}`, why: "Attention aux signes : on garde le signe de chaque terme." },
+         { html: `f ′(x) = ${termes([[3 * a, 2], [2 * b, 1], [0, 0]])}`, why: `La dérivée de ${termes([[c, 1]])} vaut ${num(c)}.` }],
+        `On dérive terme par terme : (${termes([[a, 3]])})′ = ${termes([[3 * a, 2]])}, (${termes([[b, 2]])})′ = ${termes([[2 * b, 1]])}, (${termes([[c, 1]])})′ = ${num(c)} et (${num(d)})′ = 0.`);
+    }
+    if (kind === "nombre" || kind === "tangente") {
+      const a = nz2(5), b = nz(-8, 8), c = nz(-9, 9), k = nz(-4, 4), v = 2 * a * k + b;
+      const f = termes([[a, 2], [b, 1], [c, 0]]);
+      const q = kind === "nombre" ? `f(x) = ${f}. Calcule f ′(${num(k)}).` : `f(x) = ${f}. Quel est le coefficient directeur de la tangente au point d'abscisse ${num(k)} ?`;
+      return { theme: T, type: "input", prompt: q, answer: { n: v, d: 1 },
+        explain: `${kind === "tangente" ? "Le coefficient directeur de la tangente en a est f ′(a). " : ""}f ′(x) = ${termes([[2 * a, 1], [b, 0]])}, donc f ′(${num(k)}) = ${num(2 * a)} × ${par2(k)} ${b < 0 ? MINUS : "+"} ${Math.abs(b)} = ${num(v)}.` };
+    }
+    if (kind === "variations") {
+      const neg = Math.random() < 0.5, a = rnd(-3, 2), b = a + rnd(2, 5);
+      return qcm(T, `On sait que f ′(x) ${neg ? "&lt;" : "&gt;"} 0 sur [${num(a)} ; ${num(b)}]. Sur cet intervalle, f est :`,
+        { html: neg ? "décroissante" : "croissante" },
+        [{ html: neg ? "croissante" : "décroissante", why: `Le signe de f ′ donne le sens de variation : f ′ ${neg ? "négative → f décroissante" : "positive → f croissante"}.` },
+         { html: neg ? "négative" : "positive", why: "Le signe de f ′ ne donne pas le signe de f, mais son sens de variation." },
+         { html: "constante", why: "f est constante seulement si f ′(x) = 0 sur tout l'intervalle." }],
+        `Si f ′(x) &gt; 0, f est croissante ; si f ′(x) &lt; 0, f est décroissante.`);
+    }
+    const k = nz(-5, 5), min = Math.random() < 0.5;
+    return qcm(T, `f ′ s'annule en x = ${num(k)} et change de signe : ${min ? "négative avant, positive après" : "positive avant, négative après"}. En ${num(k)}, f admet :`,
+      { html: min ? "un minimum" : "un maximum" },
+      [{ html: min ? "un maximum" : "un minimum", why: min ? "f descend puis remonte : c'est un creux, donc un minimum." : "f monte puis redescend : c'est un sommet, donc un maximum." },
+       { html: "ni minimum ni maximum", why: "Quand f ′ s'annule en changeant de signe, f admet un extremum." },
+       { html: "une valeur nulle : f(" + num(k) + ") = 0", why: "C'est f ′ qui vaut 0, pas forcément f." }],
+      min ? "f ′ passe de − à + : f est décroissante puis croissante, elle admet un minimum." : "f ′ passe de + à − : f est croissante puis décroissante, elle admet un maximum.");
+  }
+
   const THEMES = {
     "Carrés": carres,
     "Fractions": fractions,
@@ -1023,6 +1081,7 @@
     "Second degré": secondDegre,
     "Exponentielle": exponentielle,
     "Limites": limites,
+    "Dérivées": derivees,
   };
 
   // Défi du jour : 10 questions dans un ordre « échauffement »
@@ -1082,7 +1141,7 @@
   // Rejouer une question enregistrée : on remélange les propositions
   const revive = (q) => ({ ...q, choices: q.choices ? shuffle(q.choices) : undefined });
 
-  const api = { THEMES, defiDuJour, serieTheme, programme, programmeActif, NB_JOURS, serialize, revive, parseAnswer, sameValue, isReduced, reduce, frac, _internals: { poly, lin, mono } };
+  const api = { THEMES, fresh, defiDuJour, serieTheme, programme, programmeActif, NB_JOURS, serialize, revive, parseAnswer, sameValue, isReduced, reduce, frac, _internals: { poly, lin, mono } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Gen = api;
 })(typeof window !== "undefined" ? window : globalThis);

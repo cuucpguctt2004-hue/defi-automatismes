@@ -57,6 +57,15 @@ suites.html   activité « Les suites en Python »
 pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 ```
 
+## Modes et suivi (appli de Laura)
+
+- **Contre-la-montre** : un maximum de bonnes réponses en 60 secondes, avec son record.
+- **Révision avant contrôle** : elle coche les chapitres, l'appli prépare 20 questions mélangées et chronométrées.
+- **Où j'en suis** : taux de réussite par thème, et un bouton pour s'entraîner sur le thème à renforcer.
+- **Thème Dérivées** : dériver un monôme ou un polynôme de degré 3, nombre dérivé, tangente, variations et extremum.
+- **Installable** : « Ajouter à l'écran d'accueil » donne une icône et l'appli marche hors connexion.
+- **Changer de téléphone** : un code de sauvegarde à copier puis à coller sur le nouvel appareil (aucune donnée n'est envoyée en ligne).
+
 ## Côté fun (appli de Laura)
 
 - **Points et niveaux** : chaque bonne réponse rapporte des XP (bonus pour les séries, les questions à revoir et le sans-faute). Les niveaux ont des titres, de « Stagiaire du calcul » à « Légende du bac ».

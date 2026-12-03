@@ -6,8 +6,13 @@
   <title>Défi Automatismes</title>
   <meta name="description" content="Entraînement quotidien aux automatismes de calcul : carrés, fractions, puissances, développement, factorisation.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>x²</text></svg>">
-  <link rel="stylesheet" href="style.css?v=20261204c">
-  <link rel="stylesheet" href="fun.css?v=20261204c">
+  <link rel="stylesheet" href="style.css?v=20261204d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#6b3fa0">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Défi Maths">
+  <link rel="stylesheet" href="fun.css?v=20261204d">
   <script>try { var t = localStorage.getItem("defi-automatismes-theme") || "lavande"; if (t !== "ocean") document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = "lavande"; }</script>
 </head>
 <body>
@@ -34,6 +39,19 @@
       </button>
       <p id="revoirInfo" class="revoir" hidden></p>
 
+      <div class="modes">
+        <button class="modebtn" id="chronoBtn" type="button"><b>⏱️ Contre-la-montre</b><small id="chronoInfo">Un maximum de bonnes réponses en 60 secondes</small></button>
+      </div>
+
+      <h2>Où j'en suis</h2>
+      <div id="bilan" class="bilan"></div>
+      <button class="ghost" id="faibleBtn" type="button" hidden></button>
+
+      <h2>Révision avant contrôle</h2>
+      <p class="muted small">Coche les chapitres de ton contrôle : je te prépare un test de 20 questions mélangées, chronométré.</p>
+      <div class="chks" id="revThemes"></div>
+      <button class="primary" id="revBtn" type="button" disabled>Lancer la révision (20 questions)</button>
+
       <h2>S'entraîner sur un thème</h2>
       <div class="themes" id="themes"></div>
 
@@ -51,6 +69,16 @@
 
       <h2>Mon historique</h2>
       <div id="history" class="history"></div>
+
+      <details class="savebox">
+        <summary>Changer de téléphone ? Sauvegarder ma progression</summary>
+        <p class="muted small">Ta progression (XP, badges, historique) est enregistrée sur cet appareil. Pour la retrouver ailleurs : copie ton code ici, puis colle-le dans l'appli sur ton nouveau téléphone et appuie sur « Restaurer ».</p>
+        <textarea id="saveCode" rows="3" placeholder="Ton code de sauvegarde apparaîtra ici, ou colle un code pour restaurer"></textarea>
+        <div class="row"><button class="ghost" id="exportBtn" type="button">Copier mon code</button><button class="ghost" id="importBtn" type="button">Restaurer</button></div>
+        <p id="saveMsg" class="small"></p>
+      </details>
+      <div hidden>
+      <div id="history-old"></div></div>
     </section>
 
     <!-- Quiz -->
@@ -181,7 +209,7 @@
     <div class="squares" id="squares"></div>
   </dialog>
 
-  <script src="questions.js?v=20261204c"></script>
-  <script src="app.js?v=20261204c"></script>
+  <script src="questions.js?v=20261204d"></script>
+  <script src="app.js?v=20261204d"></script>
 </body>
 </html>
