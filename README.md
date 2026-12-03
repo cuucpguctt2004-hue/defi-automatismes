@@ -67,6 +67,21 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 - **Thème Dérivées** : dériver un monôme ou un polynôme de degré 3, nombre dérivé, tangente, variations et extremum.
 - **Changer de téléphone** : un code de sauvegarde à copier puis à coller sur le nouvel appareil (aucune donnée n'est envoyée en ligne).
 
+- **Clavier maths** : sur téléphone ou tablette, un clavier avec −, / et la virgule remplace celui du téléphone (bouton pour revenir au clavier normal). Sur ordinateur, rien ne change.
+- **Coup de pouce** 💡 : un indice avant de répondre (la bonne réponse rapporte alors un peu moins d'XP).
+- **Type bac** : petits problèmes en contexte (suites, placements, seuils, bénéfice, tangente, exponentielle, évolutions).
+- **Cours express** : 8 mini-fiches de cours avec un exemple et un bouton « Je m'entraîne ».
+- **Quêtes de la semaine** : 3 quêtes qui changent chaque lundi, +50 XP chacune.
+- **Compte à rebours** jusqu'au prochain contrôle (date à régler dans l'onglet Profil).
+- **Défi du prof** : un code donné en séance débloque une série choisie.
+
+### Codes du Défi du prof (pour Assane)
+
+On assemble des abréviations séparées par des tirets, avec un nombre de questions à la fin (10 par défaut, 30 maximum) :
+`CAR` carrés · `FRAC` fractions · `NEG` nombres négatifs · `PUIS` puissances · `SCI` notation scientifique · `POUR` pourcentages · `DEV` développer · `FACT` factoriser · `SUITE` suites · `EQ` équations · `DEG2` second degré · `EXPO` exponentielle · `LIM` limites · `DER` dérivées · `BAC` type bac.
+
+Exemples : `EXPO-LIM-15` (15 questions d'exponentielle et de limites), `BAC-5`, `FRAC-NEG-EQ-20`.
+
 ## Côté fun (appli de Laura)
 
 - **Points et niveaux** : chaque bonne réponse rapporte des XP (bonus pour les séries, les questions à revoir et le sans-faute). Les niveaux ont des titres, de « Stagiaire du calcul » à « Légende du bac ».

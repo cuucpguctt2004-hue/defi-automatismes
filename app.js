@@ -49,7 +49,7 @@
   const loadFun = () => {
     let f = {};
     try { f = JSON.parse(localStorage.getItem(FUN_KEY)) || {}; } catch (e) { f = {}; }
-    return { xp: f.xp || 0, badges: f.badges || [], totalOk: f.totalOk || 0, bestCombo: f.bestCombo || 0, themes: f.themes || [], okByTheme: f.okByTheme || {}, tryByTheme: f.tryByTheme || {}, chronoBest: f.chronoBest || 0 };
+    return { xp: f.xp || 0, badges: f.badges || [], totalOk: f.totalOk || 0, bestCombo: f.bestCombo || 0, themes: f.themes || [], okByTheme: f.okByTheme || {}, tryByTheme: f.tryByTheme || {}, chronoBest: f.chronoBest || 0, week: f.week || null, examDate: f.examDate || "", examLabel: f.examLabel || "" };
   };
   const saveFun = (f) => { try { localStorage.setItem(FUN_KEY, JSON.stringify(f)); } catch (e) { /* ignoré */ } };
   const TITRES = ["Stagiaire du calcul", "Codeuse en herbe", "Chasseuse de bugs", "Débogueuse de fractions", "Hackeuse des équations",
@@ -71,6 +71,7 @@
     { id: "expo", ico: "📈", nom: "Reine de l'expo", desc: "20 bonnes réponses sur l'exponentielle", test: (c) => (c.fun.okByTheme["Exponentielle"] || 0) >= 20 },
     { id: "fusee", ico: "🚀", nom: "Fusée", desc: "15 bonnes réponses en contre-la-montre", test: (c) => c.mode === "Chrono" && c.score >= 15 },
     { id: "studieuse", ico: "📚", nom: "Studieuse", desc: "Faire une révision avant contrôle", test: (c) => c.mode === "Révision" },
+    { id: "mission", ico: "🎓", nom: "Mission accomplie", desc: "Terminer un défi du prof", test: (c) => c.mode === "Défi du prof" },
     { id: "infini", ico: "♾️", nom: "Vers l'infini", desc: "20 bonnes réponses sur les limites", test: (c) => (c.fun.okByTheme["Limites"] || 0) >= 20 },
   ];
   const BRAVO = ["Bravo !", "Trop forte !", "Yes !", "Parfait !", "Excellent !", "Bien vu !", "Impeccable !", "Ça, c'est fait ✔"];
@@ -137,6 +138,121 @@
     document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
   }
   function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  // ---------- coup de pouce : un indice par thème (ou propre à la question) ----------
+  const INDICES = {
+    "Carrés": "Un carré, c'est un nombre multiplié par lui-même : 13² = 13 × 13.",
+    "Fractions": "Pour + et −, mets d'abord au même dénominateur. Pour ×, multiplie en haut et en bas. Pour ÷, multiplie par l'inverse.",
+    "Nombres négatifs": "Soustraire, c'est ajouter l'opposé : a − (−b) = a + b. Pour × et ÷, deux signes identiques donnent +.",
+    "Puissances": "aⁿ × aᵐ = aⁿ⁺ᵐ ; aⁿ ÷ aᵐ = aⁿ⁻ᵐ ; (aⁿ)ᵐ = aⁿˣᵐ ; a⁻ⁿ = 1 ÷ aⁿ ; a⁰ = 1.",
+    "Notation scientifique": "On écrit a × 10ⁿ avec 1 ≤ a < 10 : compte de combien de rangs la virgule se déplace.",
+    "Pourcentages": "Augmenter de t %, c'est multiplier par 1 + t/100 ; baisser de t %, c'est multiplier par 1 − t/100.",
+    "Développer": "(a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b² ; (a + b)(a − b) = a² − b². Attention : (2x)² = 4x².",
+    "Factoriser": "Cherche une identité remarquable : a² − b² = (a − b)(a + b) ; a² + 2ab + b² = (a + b)². De quoi chaque terme est-il le carré ?",
+    "Suites": "Arithmétique : on ajoute r, uₙ = u₀ + n × r. Géométrique : on multiplie par q, uₙ = u₀ × qⁿ.",
+    "Équations": "La balance : ajoute ou enlève le même nombre des deux côtés, puis divise par le nombre devant x (avec son signe).",
+    "Second degré": "Produit nul : chaque facteur peut valoir 0. Sinon, calcule Δ = b² − 4ac : Δ > 0 deux solutions, Δ = 0 une, Δ < 0 aucune.",
+    "Exponentielle": "eᵃ × eᵇ = eᵃ⁺ᵇ ; eᵃ ÷ eᵇ = eᵃ⁻ᵇ ; eᵃ = eᵇ ⟺ a = b ; 1 = e⁰ ; eˣ est toujours > 0 ; (eˣ)′ = eˣ.",
+    "Limites": "Remplace chaque morceau par sa limite. En +∞, eˣ → +∞ ; en −∞, eˣ → 0. Un nombre ÷ (très grand) → 0.",
+    "Dérivées": "(xⁿ)′ = n xⁿ⁻¹ ; une constante se dérive en 0 ; f ′(x) > 0 → f croissante ; la tangente en a a pour pente f ′(a).",
+  };
+  const indice = (q) => q.hint || INDICES[q.theme] || "Relis la fiche rappel (bouton en haut) : la méthode y est.";
+
+  // ---------- cours express ----------
+  const COURS = [
+    { t: "Suites", titre: "Les suites", html: `<p><b>Arithmétique</b> : on ajoute toujours le même nombre r (la raison). u<sub>n+1</sub> = u<sub>n</sub> + r et <b>u<sub>n</sub> = u<sub>0</sub> + n × r</b>.</p>
+      <p><b>Géométrique</b> : on multiplie toujours par le même nombre q. u<sub>n+1</sub> = u<sub>n</sub> × q et <b>u<sub>n</sub> = u<sub>0</sub> × q<sup>n</sup></b>.</p>
+      <p>Une hausse de t % donne q = 1 + t/100 ; une baisse de t % donne q = 1 − t/100.</p>
+      <div class="ex"><b>Exemple</b> : u<sub>0</sub> = 500, on ajoute 30 par an. u<sub>10</sub> = 500 + 10 × 30 = 800.</div>` },
+    { t: "Équations", titre: "Équations du premier degré", html: `<p>La <b>balance</b> : ce que je fais d'un côté du =, je le fais de l'autre.</p>
+      <p>1. Je regroupe les x d'un côté et les nombres de l'autre. 2. Je divise par le nombre devant x. 3. Je vérifie.</p>
+      <div class="ex"><b>Exemple</b> : 3x − 4 = 11 → 3x = 15 → x = 5. Vérification : 3 × 5 − 4 = 11 ✔</div>` },
+    { t: "Fractions", titre: "Les fractions", html: `<p><b>+ et −</b> : même dénominateur obligatoire. a/b + c/d = (ad + cb)/(bd).</p>
+      <p><b>×</b> : haut × haut, bas × bas. <b>÷</b> : on multiplie par l'inverse. On simplifie toujours.</p>
+      <div class="ex"><b>Exemple</b> : 2/3 + 1/4 = 8/12 + 3/12 = 11/12.</div>` },
+    { t: "Dérivées", titre: "Les dérivées", html: `<p>(k)′ = 0 · (x)′ = 1 · (x²)′ = 2x · (x³)′ = 3x² · (xⁿ)′ = n xⁿ⁻¹ · on dérive terme par terme.</p>
+      <p>f ′ &gt; 0 → f croissante ; f ′ &lt; 0 → f décroissante. Tangente en a : <b>y = f ′(a)(x − a) + f(a)</b>.</p>
+      <div class="ex"><b>Exemple</b> : f(x) = x³ − 6x + 1 → f ′(x) = 3x² − 6.</div>` },
+    { t: "Exponentielle", titre: "La fonction exponentielle", html: `<p>e⁰ = 1 · eᵃ × eᵇ = eᵃ⁺ᵇ · eᵃ ÷ eᵇ = eᵃ⁻ᵇ · (eᵃ)ⁿ = eⁿᵃ · e⁻ᵃ = 1 ÷ eᵃ.</p>
+      <p>eˣ &gt; 0 pour tout x. <b>eᵃ = eᵇ ⟺ a = b</b>. Dérivées : (eˣ)′ = eˣ, (e<sup>kx</sup>)′ = k e<sup>kx</sup>.</p>
+      <div class="ex"><b>Exemple</b> : e<sup>2x − 4</sup> = 1 = e⁰ → 2x − 4 = 0 → x = 2.</div>` },
+    { t: "Limites", titre: "Les limites", html: `<p>À retenir : en +∞, eˣ → +∞, x² → +∞, 1/x → 0. En −∞, <b>eˣ → 0</b>.</p>
+      <p>Méthode : remplace chaque morceau par sa limite. Attention : si x → −∞, alors −x → +∞.</p>
+      <div class="ex"><b>Exemple</b> : en −∞, eˣ + 3 → 0 + 3 = 3.</div>` },
+    { t: "Second degré", titre: "Le second degré", html: `<p>Produit nul : A × B = 0 ⟺ A = 0 ou B = 0.</p>
+      <p>ax² + bx + c = 0 : <b>Δ = b² − 4ac</b>. Δ &gt; 0 : x = (−b ± √Δ)/(2a) ; Δ = 0 : x = −b/(2a) ; Δ &lt; 0 : aucune solution.</p>
+      <div class="ex"><b>Exemple</b> : x² − 5x + 6 = 0 : Δ = 1, x = 2 ou x = 3.</div>` },
+    { t: "Pourcentages", titre: "Les pourcentages", html: `<p>Hausse de t % : × (1 + t/100). Baisse de t % : × (1 − t/100). Évolutions successives : on multiplie les coefficients.</p>
+      <p>Taux d'évolution = (valeur finale − valeur initiale) ÷ valeur initiale.</p>
+      <div class="ex"><b>Exemple</b> : +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit une baisse de 4 %.</div>` },
+  ];
+  let coursTheme = null;
+  function renderCours() {
+    $("coursList").innerHTML = COURS.map((c, k) => `<button type="button" class="theme" data-c="${k}">📖 ${c.titre}</button>`).join("");
+    $("coursList").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const c = COURS[Number(b.dataset.c)]; coursTheme = c.t;
+      $("coursTitle").textContent = c.titre; $("coursBody").innerHTML = c.html;
+      const d = $("coursDlg"); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    }));
+  }
+  const fermerCours = () => { const d = $("coursDlg"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); };
+
+  // ---------- Défi du prof : un code qui donne une série choisie ----------
+  const CODES = { CAR: "Carrés", FRAC: "Fractions", NEG: "Nombres négatifs", PUIS: "Puissances", SCI: "Notation scientifique", POUR: "Pourcentages",
+    DEV: "Développer", FACT: "Factoriser", SUITE: "Suites", EQ: "Équations", DEG2: "Second degré", EXPO: "Exponentielle", LIM: "Limites", DER: "Dérivées", BAC: "Type bac" };
+  function lireCode(code) {
+    const parts = code.toUpperCase().replace(/\s+/g, "").split(/[-_.]/).filter(Boolean);
+    let n = 10; const themes = [];
+    for (const p of parts) { if (/^\d+$/.test(p)) n = Math.min(30, Math.max(3, parseInt(p, 10))); else if (CODES[p] && Gen.THEMES[CODES[p]]) themes.push(CODES[p]); else return null; }
+    return themes.length ? { themes: [...new Set(themes)], n } : null;
+  }
+
+  // ---------- quêtes de la semaine ----------
+  const semaineId = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); }; // lundi
+  const QUETES = [
+    { id: "defis3", txt: "Fais 3 Défis du jour", but: 3, val: (w) => w.defis },
+    { id: "chrono1", txt: "Fais un contre-la-montre", but: 1, val: (w) => w.chrono },
+    { id: "xp300", txt: "Gagne 300 XP", but: 300, val: (w) => w.xp },
+    { id: "serie5", txt: "Fais une série de 5 bonnes réponses", but: 5, val: (w) => w.combo },
+    { id: "theme2", txt: "Termine 2 séries sur un thème", but: 2, val: (w) => w.themes },
+    { id: "expo15", txt: "Réussis 15 questions d'exponentielle ou de limites", but: 15, val: (w) => (w.ok["Exponentielle"] || 0) + (w.ok["Limites"] || 0) },
+    { id: "bac5", txt: "Réussis 5 questions type bac", but: 5, val: (w) => w.ok["Type bac"] || 0 },
+    { id: "cours", txt: "Fais une révision avant contrôle ou un défi du prof", but: 1, val: (w) => w.speciaux },
+  ];
+  function semaine(fun) {
+    const id = semaineId();
+    if (!fun.week || fun.week.id !== id) fun.week = { id, defis: 0, chrono: 0, xp: 0, combo: 0, themes: 0, ok: {}, speciaux: 0, faites: [] };
+    return fun.week;
+  }
+  function quetesDeLaSemaine(id) { // 3 quêtes, toujours les mêmes pour une semaine donnée
+    let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const pool = QUETES.slice(), out = [];
+    while (out.length < 3) { out.push(pool.splice(h % pool.length, 1)[0]); h = Math.floor(h / 7) + 13; }
+    return out;
+  }
+  function renderQuetes() {
+    const fun = loadFun(), w = semaine(fun);
+    $("quests").innerHTML = quetesDeLaSemaine(w.id).map((q) => {
+      const v = Math.min(q.val(w), q.but), done = w.faites.includes(q.id);
+      return `<div class="quest ${done ? "done" : ""}"><span>${done ? "✅ " : ""}${q.txt}</span><span class="qr">${done ? "+50 XP" : `${v} / ${q.but}`}</span>
+        <span class="qbar"><span style="width:${Math.round((v / q.but) * 100)}%"></span></span></div>`;
+    }).join("") + `<p class="muted small">Nouvelles quêtes chaque lundi. Chaque quête terminée rapporte 50 XP.</p>`;
+  }
+  // ---------- compte à rebours ----------
+  function renderCountdown() {
+    const f = loadFun(), el = $("countdown");
+    $("examLabel").value = f.examLabel || ""; $("examDate").value = f.examDate || "";
+    if (!f.examDate) { el.hidden = true; return; }
+    const j = Math.round((new Date(f.examDate + "T00:00:00") - new Date(dayKey(new Date()) + "T00:00:00")) / 86400000);
+    const nom = f.examLabel || "Contrôle";
+    el.hidden = j < 0;
+    el.textContent = j === 0 ? `📅 ${nom} : c'est aujourd'hui, tu vas assurer !` : j === 1 ? `📅 ${nom} : demain !` : `📅 ${nom} dans ${j} jours`;
+  }
+
+  // ---------- clavier maths (écrans tactiles seulement) ----------
+  const KB_KEY = "defi-automatismes-clavier";
+  const tactile = () => !!window.matchMedia && (window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && !window.matchMedia("(pointer: fine)").matches));
+  const clavierMaths = () => { if (!tactile()) return false; try { return localStorage.getItem(KB_KEY) !== "natif"; } catch (e) { return true; } };
+
   // ---------- thèmes de couleurs ----------
   const THEMES_COULEUR = [
     ["lavande", "Lavande", "linear-gradient(135deg,#6b3fa0,#c86dd7,#ff8fab)"],
@@ -249,6 +365,8 @@
     renderXp();
     renderSwatches();
     renderBilan();
+    renderQuetes();
+    renderCountdown();
     $("chronoInfo").textContent = loadFun().chronoBest ? `Ton record : ${loadFun().chronoBest} bonnes réponses en 60 s` : "Un maximum de bonnes réponses en 60 secondes";
     $("stats").innerHTML = `
       <div class="stat"><span class="bignum">${s}</span><span class="muted">jour${s > 1 ? "s" : ""} d'affilée</span></div>
@@ -288,6 +406,10 @@
       const ts = opts.themes; qs = [];
       ts.forEach((t, k) => { const n = Math.floor(20 / ts.length) + (k < 20 % ts.length ? 1 : 0); if (n) qs.push(...Gen.serieTheme(t, n, avoid)); });
       qs = qs.sort(() => Math.random() - 0.5);
+    } else if (mode === "Défi du prof") {
+      const ts = opts.themes; qs = [];
+      ts.forEach((t, k) => { const n = Math.floor(opts.n / ts.length) + (k < opts.n % ts.length ? 1 : 0); if (n) qs.push(...Gen.serieTheme(t, n, avoid)); });
+      qs = qs.sort(() => Math.random() - 0.5);
     } else if (mode === "Chrono") {
       qs = [Gen.fresh(Gen.THEMES[pickOne(CHRONO_THEMES)], avoid)];
     } else {
@@ -296,11 +418,11 @@
     // Les questions ratées précédemment reviennent en début de séance
     const prompts = new Set(qs.map((q) => q.prompt));
     const revisions = prog.aRevoir
-      .filter((q) => mode !== "Chrono" && mode !== "Révision" && (mode === "Défi du jour" || q.theme === mode) && !prompts.has(q.prompt))
+      .filter((q) => mode !== "Chrono" && mode !== "Révision" && mode !== "Défi du prof" && (mode === "Défi du jour" || q.theme === mode) && !prompts.has(q.prompt))
       .slice(0, MAX_REVISIONS)
       .map((q) => ({ ...Gen.revive(q), review: true }));
     qs = [...revisions, ...qs];
-    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false, combo: 0, maxCombo: 0, xpGain: 0, okThemes: {}, tryThemes: {}, chrono: mode === "Chrono", avoid, done: false, opts };
+    state = { mode, jour, qs, i: 0, score: 0, errors: [], reussiesRevues: 0, nbRevues: revisions.length, t0: Date.now(), answered: false, combo: 0, maxCombo: 0, xpGain: 0, okThemes: {}, tryThemes: {}, chrono: mode === "Chrono", avoid, done: false, opts, hint: false };
     $("combo").textContent = "";
     clearInterval(timerId);
     timerId = setInterval(() => {
@@ -331,6 +453,12 @@
     $("qPrompt").innerHTML = q.prompt;
     $("feedback").hidden = true;
     $("nextBtn").hidden = true;
+    state.hint = false;
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = !!state.chrono;
+    $("hintBtn").disabled = false;
+    $("keypad").hidden = true;
+    $("kbToggle").hidden = true;
 
     if (q.type === "input") {
       $("inputForm").hidden = false;
@@ -340,7 +468,15 @@
       inp.value = "";
       inp.disabled = false;
       $("inputForm").querySelector("button").disabled = false;
-      setTimeout(() => inp.focus(), 50);
+      const kb = clavierMaths();
+      inp.readOnly = kb;
+      inp.setAttribute("inputmode", kb ? "none" : "text");
+      $("keypad").hidden = !kb;
+      $("inputForm").querySelector("button").hidden = kb;
+      $("inputHelp").hidden = kb;
+      $("kbToggle").hidden = !tactile();
+      $("kbToggle").textContent = kb ? "⌨️ Utiliser le clavier du téléphone" : "🔢 Utiliser le clavier maths";
+      if (!kb) setTimeout(() => inp.focus(), 50);
     } else {
       $("inputForm").hidden = true;
       $("inputHelp").hidden = true;
@@ -354,6 +490,7 @@
 
   function feedback(ok, html, court) {
     const f = $("feedback");
+    $("keypad").hidden = true; $("kbToggle").hidden = true; $("hintBtn").hidden = true;
     if (state.chrono) {
       f.className = "feedback " + (ok ? "ok" : "ko");
       f.innerHTML = ok ? "<p><b>✔ Juste !</b></p>" : `<p><b>✘</b> Réponse : ${court}</p>`;
@@ -376,7 +513,7 @@
       state.score++;
       state.combo++;
       state.maxCombo = Math.max(state.maxCombo, state.combo);
-      const gain = 10 + (state.combo >= 3 ? 5 : 0) + (q.review ? 5 : 0);
+      const gain = (state.hint ? 5 : 10) + (state.combo >= 3 ? 5 : 0) + (q.review ? 5 : 0);
       state.xpGain += gain;
       state.okThemes[q.theme] = (state.okThemes[q.theme] || 0) + 1;
       floatXp(gain, $("qPrompt"));
@@ -464,6 +601,7 @@
     const hist = load();
     const prevBest = hist.filter((h) => h.mode.startsWith(state.mode === "Défi du jour" ? "Défi" : state.mode) && h.score === h.total).sort((a, b) => a.time - b.time)[0];
     const label = state.jour ? `Défi · jour ${state.jour}` : state.mode === "Chrono" ? "Contre-la-montre" : state.mode;
+
     hist.push({ date: new Date().toISOString(), mode: label, score: state.score, total, time });
     save(hist);
     const prog = loadProg();
@@ -482,6 +620,16 @@
     for (const [t, n] of Object.entries(state.okThemes)) fun.okByTheme[t] = (fun.okByTheme[t] || 0) + n;
     for (const [t, n] of Object.entries(state.tryThemes)) fun.tryByTheme[t] = (fun.tryByTheme[t] || 0) + n;
     const ancienRecord = fun.chronoBest;
+    const w = semaine(fun);
+    if (state.mode === "Défi du jour") w.defis++;
+    if (state.chrono) w.chrono++;
+    if (Gen.THEMES[state.mode]) w.themes++;
+    if (state.mode === "Révision" || state.mode === "Défi du prof") w.speciaux++;
+    w.combo = Math.max(w.combo, state.maxCombo);
+    for (const [t, n] of Object.entries(state.okThemes)) w.ok[t] = (w.ok[t] || 0) + n;
+    w.xp += state.xpGain;
+    const quetesFinies = quetesDeLaSemaine(w.id).filter((q) => !w.faites.includes(q.id) && q.val(w) >= q.but);
+    quetesFinies.forEach((q) => { w.faites.push(q.id); state.xpGain += 50; fun.xp += 50; });
     if (state.chrono) fun.chronoBest = Math.max(fun.chronoBest, state.score);
     const ctx = { mode: state.mode, hist, fun, score: state.score, total, time, maxCombo: state.maxCombo, reussiesRevues: state.reussiesRevues, streak: streak(hist) };
     const nouveaux = BADGES.filter((b) => !fun.badges.includes(b.id) && b.test(ctx));
@@ -492,8 +640,8 @@
     const nbStars = state.chrono ? (state.score >= 15 ? 3 : state.score >= 10 ? 2 : state.score >= 5 ? 1 : 0)
       : pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
     $("rStars").innerHTML = [0, 1, 2].map((k) => `<span class="${k < nbStars ? "on" : "off"}">★</span>`).join("");
-    $("rXp").textContent = `+${state.xpGain} XP${state.score === total ? " (dont 20 de bonus sans faute)" : ""}${state.maxCombo >= 3 ? ` · meilleure série : ${state.maxCombo}` : ""}`;
-    $("rLevel").innerHTML = L1 > L0 ? `<div class="levelup">🎉 Niveau ${L1} atteint : ${titre(L1)} !</div>` : "";
+    $("rXp").textContent = `+${state.xpGain} XP${state.score === total ? " (bonus sans faute compris)" : ""}${state.maxCombo >= 3 ? ` · meilleure série : ${state.maxCombo}` : ""}`;
+    $("rLevel").innerHTML = (quetesFinies.length ? quetesFinies.map((q) => `<p class="questmsg">🎁 Quête terminée : ${q.txt} (+50 XP)</p>`).join("") : "") + (L1 > L0 ? `<div class="levelup">🎉 Niveau ${L1} atteint : ${titre(L1)} !</div>` : "");
     $("rBadges").innerHTML = nouveaux.length
       ? `<h2>Nouveau${nouveaux.length > 1 ? "x" : ""} badge${nouveaux.length > 1 ? "s" : ""} !</h2><div class="badges">${nouveaux.map((b) => `<div class="badge new"><span class="ico">${b.ico}</span><b>${b.nom}</b><br><span class="muted">${b.desc}</span></div>`).join("")}</div>`
       : "";
@@ -552,6 +700,33 @@
   $("homeBtn").addEventListener("click", () => { clearInterval(timerId); if (state) state.done = true; renderHome(); goTab("jouer"); });
   $("rappelBtn").addEventListener("click", openRappel);
   $("chronoBtn").addEventListener("click", () => start("Chrono"));
+  $("hintBtn").addEventListener("click", () => {
+    if (!state || state.answered) return;
+    state.hint = true; $("hintBox").textContent = "💡 " + indice(state.qs[state.i]); $("hintBox").hidden = false; $("hintBtn").hidden = true;
+  });
+  $("keypad").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.k, inp = $("answerInput");
+    if (k === "ok") { $("inputForm").requestSubmit ? $("inputForm").requestSubmit() : answerInput(new Event("submit")); return; }
+    inp.value = k === "del" ? inp.value.slice(0, -1) : inp.value + k;
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* ignoré */ }
+  }));
+  $("kbToggle").addEventListener("click", () => {
+    try { localStorage.setItem(KB_KEY, clavierMaths() ? "natif" : "maths"); } catch (e) { /* ignoré */ }
+    const q = state.qs[state.i]; const v = $("answerInput").value; renderQuestion(); $("answerInput").value = v; void q;
+  });
+  $("profForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = lireCode($("profCode").value);
+    if (!r) { $("profMsg").textContent = "Ce code n'existe pas. Vérifie-le avec ton prof."; return; }
+    $("profMsg").textContent = ""; $("profCode").value = "";
+    start("Défi du prof", r);
+  });
+  $("examSave").addEventListener("click", () => { const f = loadFun(); f.examDate = $("examDate").value; f.examLabel = $("examLabel").value.trim(); saveFun(f); renderCountdown(); $("examSave").textContent = "Enregistré ✔"; setTimeout(() => { $("examSave").textContent = "Enregistrer"; }, 1500); });
+  $("examClear").addEventListener("click", () => { const f = loadFun(); f.examDate = ""; f.examLabel = ""; saveFun(f); renderCountdown(); });
+  $("closeCours").addEventListener("click", fermerCours);
+  $("coursDlg").addEventListener("click", (e) => { if (e.target === $("coursDlg")) fermerCours(); });
+  $("coursGo").addEventListener("click", () => { fermerCours(); if (coursTheme && Gen.THEMES[coursTheme]) start(coursTheme); });
+  renderCours();
   $("revBtn").addEventListener("click", () => {
     const ts = [...$("revThemes").querySelectorAll("input:checked")].map((i) => i.value);
     if (ts.length) start("Révision", { themes: ts });

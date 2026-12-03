@@ -1067,6 +1067,69 @@
       min ? "f ′ passe de − à + : f est décroissante puis croissante, elle admet un minimum." : "f ′ passe de + à − : f est croissante puis décroissante, elle admet un maximum.");
   }
 
+  // ---------- 14. Type bac (petits problèmes en contexte) ----------
+  const sep = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  function typeBac() {
+    const T = "Type bac";
+    const kind = pick(["arithTerme", "arithSeuil", "geoPlacement", "geoSeuil", "benefice", "tangente", "refroidissement", "evolution"]);
+    const inp = (prompt, n, explain, hint) => ({ theme: T, type: "input", prompt, answer: { n, d: 1 }, explain, hint });
+    if (kind === "arithTerme" || kind === "arithSeuil") {
+      const u0 = pick([800, 1000, 1200, 1500, 2000]), r = pick([50, 80, 100, 120, 150, 200]), an = 2026;
+      if (kind === "arithTerme") {
+        const n = rnd(3, 9), v = u0 + n * r;
+        return inp(`Une entreprise fabrique ${sep(u0)} pièces en ${an}. Chaque année, elle en fabrique ${r} de plus. On note u<sub>n</sub> la production en ${an} + n. Combien de pièces fabriquera-t-elle en ${an + n} ?`, v,
+          `C'est une suite arithmétique : u<sub>0</sub> = ${sep(u0)} et r = ${r}. ${an + n} correspond à n = ${n}. u<sub>${n}</sub> = ${sep(u0)} + ${n} × ${r} = ${sep(v)}.`,
+          `Repère u<sub>0</sub> (la valeur de départ) et la raison r (ce qu'on ajoute chaque année). Puis u<sub>n</sub> = u<sub>0</sub> + n × r, avec n = ${an + n} − ${an}.`);
+      }
+      const S = u0 + rnd(4, 12) * r + rnd(1, r - 1), n = Math.floor((S - u0) / r) + 1;
+      return inp(`Une entreprise fabrique ${sep(u0)} pièces en ${an}, puis ${r} de plus chaque année. En quelle année sa production dépassera-t-elle ${sep(S)} pièces pour la première fois ?`, an + n,
+        `u<sub>n</sub> = ${sep(u0)} + ${r}n. On cherche le premier n tel que ${sep(u0)} + ${r}n &gt; ${sep(S)}, soit n &gt; ${sep(S - u0)} ÷ ${r} ≈ ${((S - u0) / r).toFixed(1).replace(".", ",")}. Donc n = ${n}, c'est-à-dire l'année ${an + n}.`,
+        `Écris u<sub>n</sub> = u<sub>0</sub> + r × n, puis résous l'inéquation u<sub>n</sub> &gt; ${sep(S)} comme une équation du premier degré. N'oublie pas d'ajouter n à ${an}.`);
+    }
+    if (kind === "geoPlacement") {
+      const c = pick([1000, 2000, 2500, 3000, 5000]), t = pick([2, 3, 4, 5]), n = rnd(2, 6), v = Math.round(c * Math.pow(1 + t / 100, n));
+      return inp(`On place ${sep(c)} € à ${t} % d'intérêts par an. Quelle somme aura-t-on au bout de ${n} ans ? (arrondie à l'euro)`, v,
+        `Augmenter de ${t} %, c'est multiplier par ${(1 + t / 100).toFixed(2).replace(".", ",")} : la suite est géométrique. u<sub>${n}</sub> = ${sep(c)} × ${(1 + t / 100).toFixed(2).replace(".", ",")}<sup>${n}</sup> ≈ ${sep(v)} €.`,
+        `Chaque année on multiplie par le même nombre : 1 + ${t}/100. C'est une suite géométrique : u<sub>n</sub> = u<sub>0</sub> × q<sup>n</sup>.`);
+    }
+    if (kind === "geoSeuil") {
+      const c0 = pick([40, 50, 60, 75]), t = pick([2, 3, 4, 5]), pct = pick([70, 75, 80]), lim = c0 * pct / 100;
+      let n = 0; while (c0 * Math.pow(1 - t / 100, n) >= lim) n++;
+      return inp(`La batterie d'une voiture a une capacité de ${c0} kWh. Elle perd ${t} % de sa capacité chaque année. Au bout de combien d'années la capacité passe-t-elle sous ${String(lim).replace(".", ",")} kWh ?`, n,
+        `c<sub>n</sub> = ${c0} × ${(1 - t / 100).toFixed(2).replace(".", ",")}<sup>n</sup>. Avec la calculatrice : c<sub>${n - 1}</sub> ≈ ${(c0 * Math.pow(1 - t / 100, n - 1)).toFixed(2).replace(".", ",")} et c<sub>${n}</sub> ≈ ${(c0 * Math.pow(1 - t / 100, n)).toFixed(2).replace(".", ",")}. Réponse : ${n} ans.`,
+        `Perdre ${t} %, c'est multiplier par ${(1 - t / 100).toFixed(2).replace(".", ",")}. Calcule les termes un par un (ou avec le tableau de la calculatrice) jusqu'à passer sous ${String(lim).replace(".", ",")}.`);
+    }
+    if (kind === "benefice") {
+      const a = pick([1, 2, 3]), x0 = rnd(3, 9), b = 2 * a * x0, c = rnd(5, 30);
+      return inp(`Le bénéfice d'une entreprise (en milliers d'euros) est B(x) = ${MINUS}${a === 1 ? "" : a}x<sup>2</sup> + ${b}x ${MINUS} ${c}, pour x centaines de pièces. Pour quelle valeur de x le bénéfice est-il maximal ?`, x0,
+        `B′(x) = ${MINUS}${2 * a}x + ${b}. B′(x) = 0 ⟺ x = ${b} ÷ ${2 * a} = ${x0}. B′ est positive avant ${x0} et négative après : le bénéfice est maximal pour x = ${x0}.`,
+        `Calcule B′(x), puis résous B′(x) = 0 : c'est là que B passe de croissante à décroissante.`);
+    }
+    if (kind === "tangente") {
+      const b = nz(-5, 5), c = nz(-6, 6); let k = nz(-3, 3); while (2 * k + b === 0) k = nz(-3, 3);
+      const fk = k * k + b * k + c, m = 2 * k + b, p = fk - m * k;
+      const eq = (mm, pp) => `y = ${mm === 0 ? "" : mono(mm)}${mm === 0 ? num(pp) : pp === 0 ? "" : pp < 0 ? ` ${MINUS} ${Math.abs(pp)}` : ` + ${pp}`}`;
+      return qcm(T, `Soit f(x) = ${poly(1, b, c)}. Quelle est l'équation de la tangente à la courbe de f au point d'abscisse ${num(k)} ?`, { html: eq(m, p) },
+        [{ html: eq(fk, m), why: "On a inversé : le coefficient directeur est f ′(a), et non f(a)." },
+         { html: eq(m, fk), why: `y = f ′(a)(x − a) + f(a) : il faut développer, l'ordonnée à l'origine n'est pas f(a).` },
+         { html: eq(m, p + 2 * m * (k === 0 ? 1 : k)), why: "Attention au signe en développant f ′(a)(x − a)." },
+         { html: eq(-m, p), why: "Vérifie le signe de f ′(a)." }],
+        `f ′(x) = ${mono(2)} ${b < 0 ? MINUS : "+"} ${Math.abs(b)}, donc f ′(${num(k)}) = ${num(m)} et f(${num(k)}) = ${num(fk)}. y = ${num(m)}(x ${k < 0 ? "+" : MINUS} ${Math.abs(k)}) ${fk < 0 ? MINUS : "+"} ${Math.abs(fk)}, soit ${eq(m, p)}.`
+      );
+    }
+    if (kind === "refroidissement") {
+      const Ta = pick([18, 20, 22]), d = pick([60, 70, 80]), lim = Math.random() < 0.5;
+      return inp(lim ? `La température d'un composant (en °C) est T(t) = ${Ta} + ${d}e<sup>${MINUS}0,2t</sup>, t en minutes. Vers quelle température tend-il quand t devient très grand ?`
+        : `La température d'un composant (en °C) est T(t) = ${Ta} + ${d}e<sup>${MINUS}0,2t</sup>, t en minutes. Quelle est sa température au départ (t = 0) ?`, lim ? Ta : Ta + d,
+        lim ? `Quand t → +∞, ${MINUS}0,2t → ${MINUS}∞, donc e<sup>${MINUS}0,2t</sup> → 0 et T(t) → ${Ta} °C.` : `T(0) = ${Ta} + ${d} × e<sup>0</sup> = ${Ta} + ${d} × 1 = ${Ta + d} °C.`,
+        lim ? `Que devient e<sup>${MINUS}0,2t</sup> quand t devient très grand ? (e<sup>x</sup> → 0 quand x → ${MINUS}∞)` : `Remplace t par 0 et souviens-toi que e<sup>0</sup> = 1.`);
+    }
+    const v0 = pick([40, 50, 80, 120, 200]), t = pick([5, 10, 15, 20, 25, -10, -20, -25]), v1 = v0 * (1 + t / 100);
+    return inp(`Le prix d'un article passe de ${v0} € à ${String(v1).replace(".", ",")} €. Quel est le taux d'évolution, en % ? (négatif si c'est une baisse)`, t,
+      `Taux = (valeur finale − valeur initiale) ÷ valeur initiale = (${String(v1).replace(".", ",")} − ${v0}) ÷ ${v0} = ${String(t / 100).replace(".", ",").replace("-", MINUS)}, soit ${num(t)} %.`,
+      `Calcule (valeur finale − valeur initiale) ÷ valeur initiale, puis multiplie par 100.`);
+  }
+
   const THEMES = {
     "Carrés": carres,
     "Fractions": fractions,
@@ -1082,6 +1145,7 @@
     "Exponentielle": exponentielle,
     "Limites": limites,
     "Dérivées": derivees,
+    "Type bac": typeBac,
   };
 
   // Défi du jour : 10 questions dans un ordre « échauffement »
@@ -1089,7 +1153,7 @@
     // Priorités actuelles (séance du 02/12) : le nouveau chapitre sur
     // l'exponentielle et les limites, puis les équations du premier degré.
     // Fractions, négatifs et suites restent en entretien.
-    const entretien = [puissances, pourcentages, developper, factoriser, secondDegre, scientifique];
+    const entretien = [puissances, pourcentages, developper, factoriser, secondDegre, scientifique, derivees, typeBac, typeBac];
     const plan = [limites, limites, exponentielle, exponentielle, exponentielle,
       equations, equations,
       Math.random() < 0.5 ? fractions : negatifs, suites,
@@ -1135,7 +1199,7 @@
 
   // Version enregistrable d'une question (sans les fonctions de test)
   const serialize = (q) => ({
-    theme: q.theme, prompt: q.prompt, type: q.type, answer: q.answer, display: q.display, explain: q.explain,
+    hint: q.hint, theme: q.theme, prompt: q.prompt, type: q.type, answer: q.answer, display: q.display, explain: q.explain,
     choices: q.choices ? q.choices.map(({ html, correct, why }) => ({ html, correct, why })) : undefined,
   });
   // Rejouer une question enregistrée : on remélange les propositions
