@@ -901,6 +901,114 @@
       `Δ = ${par2(b)}<sup>2</sup> ${MINUS} 4 × 1 × ${c} = ${b * b} ${MINUS} ${4 * c} = ${num(D)} &lt; 0 : aucune solution réelle.`);
   }
 
+  // ---------- 11. Fonction exponentielle ----------
+  const ex = (p) => `e<sup>${p}</sup>`;
+  const linX = (a, b) => (b === 0 ? mono(a) : lin(a, b));
+  function exponentielle() {
+    const kind = pick(["prod", "quot", "pow", "inv", "eq", "eq", "eqUn", "eqAucune", "deriv", "deriv", "derivK", "signe", "e0"]);
+    const T = "Exponentielle";
+    if (kind === "prod" || kind === "quot") {
+      const a = nz(-6, 9), b = nz(-6, 9), r = kind === "prod" ? a + b : a - b;
+      const p = kind === "prod" ? `${ex(num(a))} × ${ex(num(b))}` : `${ex(num(a))} ÷ ${ex(num(b))}`;
+      return qcm(T, `Simplifie : ${p}`, { html: ex(num(r)) },
+        [{ html: ex(num(a * b)), why: kind === "prod" ? "Pour un produit, on additionne les exposants, on ne les multiplie pas." : "Pour un quotient, on soustrait les exposants." },
+         { html: ex(num(kind === "prod" ? a - b : a + b)), why: kind === "prod" ? "Pour un produit, on additionne les exposants." : "Pour un quotient, on soustrait les exposants (exposant du haut moins exposant du bas)." },
+         { html: ex(num(kind === "prod" ? b - a : b - a === r ? a * b + 1 : b - a)), why: "Attention à l'ordre et aux signes des exposants." },
+         { html: ex(num(r + 1)), why: "Recompte les exposants, en faisant attention aux signes." },
+         { html: ex(num(r - 1)), why: "Recompte les exposants, en faisant attention aux signes." },
+         { html: ex(num(r + 2)), why: "Recompte les exposants, en faisant attention aux signes." }],
+        kind === "prod" ? `${ex("a")} × ${ex("b")} = ${ex("a+b")} : ${num(a)} + ${par2(b)} = ${num(r)}.` : `${ex("a")} ÷ ${ex("b")} = ${ex("a−b")} : ${num(a)} ${MINUS} ${par2(b)} = ${num(r)}.`);
+    }
+    if (kind === "pow") {
+      const a = nz2(6), n = rnd(2, 4);
+      return qcm(T, `Simplifie : (${ex(num(a))})<sup>${n}</sup>`, { html: ex(num(a * n)) },
+        [{ html: ex(num(a + n)), why: "Pour une puissance de puissance, on multiplie les exposants." },
+         { html: `${n}${ex(num(a))}`, why: `(${ex(num(a))})<sup>${n}</sup> veut dire ${ex(num(a))} multiplié ${n} fois par lui-même.` },
+         { html: ex(String(Math.pow(Math.abs(a), n) * (a < 0 && n % 2 ? -1 : 1)).replace("-", MINUS)), why: "On multiplie les exposants, on ne fait pas une puissance de l'exposant." },
+         { html: ex(num(a * n + (a > 0 ? 1 : -1))), why: "Pour une puissance de puissance, on multiplie les exposants." },
+         { html: `${n}${ex(num(a * n))}`, why: "Le résultat est une seule exponentielle, sans coefficient devant." }],
+        `(${ex("a")})<sup>n</sup> = ${ex("n × a")} : ${n} × ${par2(a)} = ${num(a * n)}.`);
+    }
+    if (kind === "inv") {
+      const a = rnd(2, 9);
+      return qcm(T, `Écris sous la forme e<sup>…</sup> : 1 ÷ ${ex(a)}`, { html: ex(num(-a)) },
+        [{ html: ex(frac(1, a)), why: `1 ÷ ${ex(a)} n'est pas e à la puissance 1/${a}.` }, { html: `${MINUS}${ex(a)}`, why: "C'est l'exposant qui devient négatif, pas le nombre." },
+         { html: ex(a), why: "On passe à l'inverse : l'exposant change de signe." }],
+        `1 ÷ ${ex("a")} = ${ex("−a")}, donc 1 ÷ ${ex(a)} = ${ex(num(-a))}.`);
+    }
+    if (kind === "eq" || kind === "eqUn") {
+      const a = nz2(5), x = nz(-6, 6), b = nz(-9, 9), c = kind === "eqUn" ? 0 : a * x + b;
+      let xx = x, bb = b; if (kind === "eqUn") { bb = -a * x; }
+      const right = kind === "eqUn" ? "1" : ex(num(c));
+      return { theme: T, type: "input", prompt: `Résous : ${ex(linX(a, bb))} = ${right}<br><span class="small muted">x = ?</span>`,
+        answer: { n: xx, d: 1 },
+        explain: (kind === "eqUn" ? `1 = ${ex(0)}. ` : "") + `${ex("a")} = ${ex("b")} ⟺ a = b, donc ${linX(a, bb)} = ${num(kind === "eqUn" ? 0 : c)}. `
+          + `${bb < 0 ? `J'ajoute ${-bb}` : `J'enlève ${bb}`} : ${mono(a)} = ${num((kind === "eqUn" ? 0 : c) - bb)}, puis je divise par ${num(a)} : x = ${num(xx)}.` };
+    }
+    if (kind === "eqAucune") {
+      const k = rnd(1, 9);
+      return qcm(T, `Résous : ${ex("x")} = ${MINUS}${k}`, { html: "Aucune solution" },
+        [{ html: `x = ${MINUS}${k}`, why: `Si x = ${MINUS}${k}, alors ${ex("x")} = ${ex(MINUS + k)}, qui est positif.` }, { html: `x = ${k}`, why: `${ex(k)} est positif, pas égal à ${MINUS}${k}.` },
+         { html: "x = 0", why: `${ex(0)} = 1.` }],
+        `${ex("x")} est toujours strictement positif : il ne peut pas valoir ${MINUS}${k}. Il n'y a aucune solution.`);
+    }
+    if (kind === "deriv") {
+      const k = nz2(6), m = nz(-9, 9);
+      const f = `${k === 1 ? "" : k === -1 ? MINUS : num(k)}${ex("x")} ${m < 0 ? MINUS : "+"} ${mono(Math.abs(m))}`;
+      const kp = k === 1 ? "" : k === -1 ? MINUS : num(k);
+      return qcm(T, `Dérive : f(x) = ${f}`, { html: `${kp}${ex("x")} ${m < 0 ? MINUS : "+"} ${Math.abs(m)}` },
+        [{ html: `${kp}${ex("x")}`, why: `La dérivée de ${mono(m)} vaut ${num(m)}, pas 0.` },
+         { html: `${num(k)}x${ex("x−1")} ${m < 0 ? MINUS : "+"} ${Math.abs(m)}`, why: `${ex("x")} ne se dérive pas comme xⁿ : sa dérivée est ${ex("x")}.` },
+         { html: `${ex("x")} ${m < 0 ? MINUS : "+"} ${Math.abs(m)}`, why: `On garde le coefficient ${num(k)} : (k${ex("x")})′ = k${ex("x")}.` }],
+        `(${ex("x")})′ = ${ex("x")}, donc (${kp}${ex("x")})′ = ${kp}${ex("x")} ; et (${mono(m)})′ = ${num(m)}. Donc f ′(x) = ${kp}${ex("x")} ${m < 0 ? MINUS : "+"} ${Math.abs(m)}.`);
+    }
+    if (kind === "derivK") {
+      const k = nz2(5), a = pick([1, 2, 3, 4]);
+      const ak = a * k, coef = (c) => (c === 1 ? "" : c === -1 ? MINUS : num(c));
+      return qcm(T, `Dérive : f(x) = ${coef(a)}${ex(mono(k))}`, { html: `${coef(ak)}${ex(mono(k))}` },
+        [{ html: `${coef(a)}${ex(mono(k))}`, why: `Pour ${ex("kx")}, on multiplie par k (ici ${num(k)}).` },
+         { html: `${coef(ak)}x${ex(mono(k))}`, why: "On multiplie par k, pas par kx." },
+         { html: `${coef(a)}${ex(num(k))}`, why: "Le x reste dans l'exposant." }],
+        `(${ex("kx")})′ = k${ex("kx")}. Ici k = ${num(k)} : f ′(x) = ${num(a)} × ${par2(k)}${ex(mono(k))} = ${coef(ak)}${ex(mono(k))}.`);
+    }
+    if (kind === "signe") {
+      const x = nz(-5, 5);
+      return qcm(T, `Quel est le signe de ${ex(num(x))} ?`, { html: "Strictement positif" },
+        [{ html: "Strictement négatif", why: "Une exponentielle n'est jamais négative, même avec un exposant négatif." }, { html: "Nul", why: `${ex("x")} ne vaut jamais 0.` },
+         { html: "Ça dépend du signe de l'exposant", why: `Même ${ex(MINUS + "5")} est positif : c'est 1 ÷ ${ex(5)}.` }],
+        `Pour tout réel x, ${ex("x")} &gt; 0. Un exposant négatif donne un nombre entre 0 et 1, mais toujours positif.`);
+    }
+    return { theme: T, type: "input", prompt: `Combien vaut ${ex(0)} ?`, answer: { n: 1, d: 1 }, explain: `${ex(0)} = 1 (comme tout nombre non nul à la puissance 0).` };
+  }
+
+  // ---------- 12. Limites ----------
+  const INF = "+∞", MINF = `${MINUS}∞`;
+  function limites() {
+    const k = nz(-9, 9), a = rnd(2, 9);
+    const L = [
+      [`${ex("x")}`, INF, INF, `Quand x devient très grand, ${ex("x")} devient très grand.`],
+      [`${ex("x")}`, MINF, "0", `Quand x → ${MINF}, ${ex("x")} se rapproche de 0 (mais reste positif).`],
+      [`${ex("x")} ${k < 0 ? MINUS : "+"} ${Math.abs(k)}`, MINF, num(k), `${ex("x")} → 0, donc ${ex("x")} ${k < 0 ? MINUS : "+"} ${Math.abs(k)} → ${num(k)}.`],
+      [`${ex("x")} ${k < 0 ? MINUS : "+"} ${Math.abs(k)}`, INF, INF, `${ex("x")} → ${INF} ; ajouter un nombre ne change rien.`],
+      [`${num(k)} ${MINUS} ${ex("x")}`, INF, MINF, `${ex("x")} → ${INF}, donc ${MINUS}${ex("x")} → ${MINF}.`],
+      [`${num(k)} ${MINUS} ${ex("x")}`, MINF, num(k), `${ex("x")} → 0, donc il reste ${num(k)}.`],
+      [`${a}${ex(MINUS + "x")}`, INF, "0", `Si x → ${INF}, alors ${MINUS}x → ${MINF}, donc ${ex(MINUS + "x")} → 0.`],
+      [`${a}${ex(MINUS + "x")}`, MINF, INF, `Si x → ${MINF}, alors ${MINUS}x → ${INF}, donc ${ex(MINUS + "x")} → ${INF}.`],
+      [`${ex("x")} + x`, INF, INF, `${ex("x")} → ${INF} et x → ${INF} : la somme → ${INF}.`],
+      [`${ex("x")} ${MINUS} x`, MINF, INF, `${ex("x")} → 0 et ${MINUS}x → ${INF} (car x → ${MINF}) : la somme → ${INF}.`],
+      [`1 ÷ (1 + ${ex("x")})`, INF, "0", `1 + ${ex("x")} → ${INF}, et 1 divisé par un nombre très grand → 0.`],
+      [`1 ÷ (1 + ${ex("x")})`, MINF, "1", `1 + ${ex("x")} → 1, donc 1 ÷ (1 + ${ex("x")}) → 1.`],
+      [`x<sup>2</sup> ${k < 0 ? MINUS : "+"} ${Math.abs(k)}`, INF, INF, `x<sup>2</sup> → ${INF} ; ajouter un nombre ne change rien.`],
+      [`${MINUS}${a}x ${k < 0 ? MINUS : "+"} ${Math.abs(k)}`, INF, MINF, `x → ${INF}, donc ${MINUS}${a}x → ${MINF}.`],
+      [`${a} ÷ x`, INF, "0", `${a} divisé par un nombre de plus en plus grand → 0.`],
+      [`${num(k)} + 1 ÷ x`, INF, num(k), `1 ÷ x → 0, donc il reste ${num(k)}.`],
+    ];
+    const [f, at, res, why] = pick(L);
+    const pool = [INF, MINF, "0", num(k), "1", num(a)].filter((v, i, arr) => arr.indexOf(v) === i && v !== res);
+    return qcm("Limites", `Limite de ${f} quand x → ${at} ?`, { html: res },
+      shuffle(pool).map((v) => ({ html: v, why: "Remplace chaque morceau par sa limite, en faisant attention aux signes." })), why);
+  }
+
   const THEMES = {
     "Carrés": carres,
     "Fractions": fractions,
@@ -913,17 +1021,19 @@
     "Suites": suites,
     "Équations": equations,
     "Second degré": secondDegre,
+    "Exponentielle": exponentielle,
+    "Limites": limites,
   };
 
   // Défi du jour : 10 questions dans un ordre « échauffement »
   function defiDuJour(avoid) {
-    // Priorités actuelles (séance du 26/11) : équations du premier degré,
-    // fractions et nombres négatifs. Les suites et le second degré viennent
-    // ensuite ; le reste (identités remarquables, puissances…) reste en entretien.
-    const entretien = [puissances, pourcentages, developper, factoriser, carres, scientifique];
-    const plan = [negatifs, negatifs, fractions, fractions,
-      equations, equations, equations,
-      Math.random() < 0.5 ? secondDegre : suites, suites,
+    // Priorités actuelles (séance du 02/12) : le nouveau chapitre sur
+    // l'exponentielle et les limites, puis les équations du premier degré.
+    // Fractions, négatifs et suites restent en entretien.
+    const entretien = [puissances, pourcentages, developper, factoriser, secondDegre, scientifique];
+    const plan = [limites, limites, exponentielle, exponentielle, exponentielle,
+      equations, equations,
+      Math.random() < 0.5 ? fractions : negatifs, suites,
       pick(entretien)];
     return plan.map((g) => fresh(g, avoid));
   }
