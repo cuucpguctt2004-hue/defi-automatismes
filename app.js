@@ -162,7 +162,7 @@
     "Nombres complexes": "z = a + bi : a est la partie réelle, b la partie imaginaire (sans le i). i² = −1. Conjugué : a − bi. Module : √(a² + b²).",
     "Dérivées": "(xⁿ)′ = n xⁿ⁻¹ ; une constante se dérive en 0 ; f ′(x) > 0 → f croissante ; la tangente en a a pour pente f ′(a).",
   };
-  const indice = (q) => q.hint || INDICES[q.theme] || "Relis la fiche rappel (bouton en haut) : la méthode y est.";
+  const indice = (q) => Gen.indice(q) || INDICES[q.theme] || "Relis la fiche rappel (bouton en haut) : la méthode y est.";
 
   // ---------- cours express ----------
   const COURS = [
@@ -713,7 +713,7 @@
   $("chronoBtn").addEventListener("click", () => start("Chrono"));
   $("hintBtn").addEventListener("click", () => {
     if (!state || state.answered) return;
-    state.hint = true; $("hintBox").textContent = "💡 " + indice(state.qs[state.i]); $("hintBox").hidden = false; $("hintBtn").hidden = true;
+    state.hint = true; $("hintBox").innerHTML = "💡 " + indice(state.qs[state.i]); $("hintBox").hidden = false; $("hintBtn").hidden = true;
   });
   $("keypad").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.k, inp = $("answerInput");

@@ -1109,13 +1109,13 @@
       const b = nz(-5, 5), c = nz(-6, 6); let k = nz(-3, 3); while (2 * k + b === 0) k = nz(-3, 3);
       const fk = k * k + b * k + c, m = 2 * k + b, p = fk - m * k;
       const eq = (mm, pp) => `y = ${mm === 0 ? "" : mono(mm)}${mm === 0 ? num(pp) : pp === 0 ? "" : pp < 0 ? ` ${MINUS} ${Math.abs(pp)}` : ` + ${pp}`}`;
-      return qcm(T, `Soit f(x) = ${poly(1, b, c)}. Quelle est l'équation de la tangente à la courbe de f au point d'abscisse ${num(k)} ?`, { html: eq(m, p) },
+      return Object.assign(qcm(T, `Soit f(x) = ${poly(1, b, c)}. Quelle est l'équation de la tangente à la courbe de f au point d'abscisse ${num(k)} ?`, { html: eq(m, p) },
         [{ html: eq(fk, m), why: "On a inversé : le coefficient directeur est f ′(a), et non f(a)." },
          { html: eq(m, fk), why: `y = f ′(a)(x − a) + f(a) : il faut développer, l'ordonnée à l'origine n'est pas f(a).` },
          { html: eq(m, p + 2 * m * (k === 0 ? 1 : k)), why: "Attention au signe en développant f ′(a)(x − a)." },
          { html: eq(-m, p), why: "Vérifie le signe de f ′(a)." }],
         `f ′(x) = ${mono(2)} ${b < 0 ? MINUS : "+"} ${Math.abs(b)}, donc f ′(${num(k)}) = ${num(m)} et f(${num(k)}) = ${num(fk)}. y = ${num(m)}(x ${k < 0 ? "+" : MINUS} ${Math.abs(k)}) ${fk < 0 ? MINUS : "+"} ${Math.abs(fk)}, soit ${eq(m, p)}.`
-      );
+      ), { hint: "Calcule f ′(a) et f(a) (a est l'abscisse donnée), puis écris y = f ′(a)(x − a) + f(a) et développe." });
     }
     if (kind === "refroidissement") {
       const Ta = pick([18, 20, 22]), d = pick([60, 70, 80]), lim = Math.random() < 0.5;
@@ -1194,6 +1194,110 @@
       explain: `z × z̄ = (a + bi)(a − bi) = a² + b² (un réel positif). Ici : ${par2(a)}² + ${par2(b)}² = ${a * a} + ${b * b} = ${a * a + b * b}.` };
   }
 
+  // ---------- Coup de pouce : un indice adapté à chaque type de question ----------
+  // Règles [thème, motif cherché dans l'énoncé (sans HTML), indice]. La première règle qui correspond l'emporte.
+  const REGLES_INDICES = [
+    ["Carrés", /carré de quel/, "Cherche le nombre qui, multiplié par lui-même, donne ce résultat (par exemple 9 × 9 = 81)."],
+    ["Carrés", /./, "Un carré, c'est le nombre multiplié par lui-même : 13² = 13 × 13."],
+    ["Fractions", /÷/, "Diviser par une fraction, c'est multiplier par son inverse : (a/b) ÷ (c/d) = (a/b) × (d/c). Puis simplifie."],
+    ["Fractions", /×/, "Multiplie les numérateurs entre eux et les dénominateurs entre eux, puis simplifie. Attention au signe."],
+    ["Fractions", /./, "Mets les deux fractions au même dénominateur, puis ajoute ou soustrais les numérateurs. Attention aux signes moins."],
+    ["Nombres négatifs", /\^2 et/, "(−9)² = (−9) × (−9) : le carré porte sur −9. Mais −9² = −(9 × 9) : le carré ne porte que sur 9."],
+    ["Nombres négatifs", /^\S+ [+−] \d+ [×÷]/, "La multiplication (ou la division) d'abord, puis l'addition ou la soustraction."],
+    ["Nombres négatifs", /[×÷]/, "Règle des signes : deux signes identiques donnent +, deux signes contraires donnent −."],
+    ["Nombres négatifs", /− \(−/, "Soustraire un nombre négatif, c'est ajouter son opposé : a − (−b) = a + b."],
+    ["Nombres négatifs", /\+ \(−/, "Ajouter un nombre négatif, c'est reculer : a + (−b) = a − b."],
+    ["Nombres négatifs", /./, "Imagine une droite graduée : avec + tu avances, avec − tu recules."],
+    ["Puissances", /\^−/, "Un exposant négatif donne un inverse : a⁻ⁿ = 1 ÷ aⁿ."],
+    ["Puissances", /\^0/, "Tout nombre non nul à la puissance 0 vaut 1."],
+    ["Puissances", /\)\^/, "Puissance de puissance : on multiplie les exposants, (aⁿ)ᵐ = aⁿˣᵐ."],
+    ["Puissances", /×/, "Même nombre multiplié : on additionne les exposants, aⁿ × aᵐ = aⁿ⁺ᵐ."],
+    ["Puissances", /[\/÷]/, "Même nombre divisé : on soustrait les exposants, aⁿ ÷ aᵐ = aⁿ⁻ᵐ."],
+    ["Notation scientifique", /Écris 0,/, "Le nombre est plus petit que 1 : écris-le a × 10⁻ⁿ avec 1 ≤ a < 10. L'exposant est négatif : compte de combien de rangs la virgule va vers la droite."],
+    ["Notation scientifique", /./, "Écris a × 10ⁿ avec 1 ≤ a < 10 : compte de combien de rangs la virgule se déplace vers la gauche."],
+    ["Pourcentages", /c'est multiplier par/, "Augmenter de t % : × (1 + t/100). Diminuer de t % : × (1 − t/100)."],
+    ["Pourcentages", /moyen/, "Le taux moyen t vérifie (1 + t)ⁿ = coefficient total. Cherche le nombre qui, multiplié n fois par lui-même, donne ce coefficient."],
+    ["Pourcentages", /[Ii]ndic.*Combien/, "Un indice de 120 veut dire 120 % de la valeur de l'année de base : multiplie cette valeur par 120 ÷ 100."],
+    ["Pourcentages", /[Ii]ndic/, "Taux entre deux indices = (indice d'arrivée − indice de départ) ÷ indice de départ."],
+    ["Pourcentages", /puis/, "Les coefficients multiplicateurs se multiplient : par exemple 1,1 × 0,9 = 0,99."],
+    ["Pourcentages", /taux/, "Taux = (valeur finale − valeur initiale) ÷ valeur initiale, puis × 100."],
+    ["Pourcentages", /./, "Calcule le coefficient multiplicateur (1 + t/100 pour une hausse, 1 − t/100 pour une baisse), puis multiplie le prix."],
+    ["Développer", /\)\(/, "(a + b)(a − b) = a² − b². Attention : (3x)² = 9x²."],
+    ["Développer", /\+ \d+\)\^2/, "(a + b)² = a² + 2ab + b². N'oublie pas le double produit 2ab, et (kx)² = k²x²."],
+    ["Développer", /./, "(a − b)² = a² − 2ab + b². N'oublie pas le double produit 2ab, et (kx)² = k²x²."],
+    ["Factoriser", /^Factorise \S*x\^2 − \d+$/, "Différence de deux carrés : a² − b² = (a − b)(a + b). De quoi chaque terme est-il le carré ?"],
+    ["Factoriser", /− \d+x/, "Forme a² − 2ab + b² = (a − b)² : a vient du premier terme, b du dernier."],
+    ["Factoriser", /./, "Forme a² + 2ab + b² = (a + b)² : a vient du premier terme, b du dernier."],
+    ["Suites", /∑/, "Remplace k par chaque valeur, de la valeur du bas à celle du haut, puis additionne tous les termes."],
+    ["Suites", /1 \+ 2 \+ 3/, "1 + 2 + … + n = n × (n + 1) ÷ 2."],
+    ["Suites", /arithmétique.*somme/, "Somme de termes d'une suite arithmétique = nombre de termes × (premier terme + dernier terme) ÷ 2."],
+    ["Suites", /géométrique.*somme/, "Somme = premier terme × (1 − q^(nombre de termes)) ÷ (1 − q). Tu peux aussi calculer les termes et les additionner."],
+    ["Suites", /arithmétique.*terme général/, "Suite arithmétique : uₙ = u₀ + n × r."],
+    ["Suites", /terme général/, "Suite géométrique : vₙ = v₀ × qⁿ."],
+    ["Suites", /raison \?/, "De u₀ à uₙ, on ajoute n fois la raison : uₙ = u₀ + n × r. Écris cette égalité et résous-la."],
+    ["Suites", /arithmétique/, "Suite arithmétique : uₙ = u₀ + n × r. Attention au signe de r."],
+    ["Suites", /géométrique/, "Suite géométrique : vₙ = v₀ × qⁿ. Si q est négatif, le signe change à chaque terme."],
+    ["Suites", /n\+1/, "Calcule les termes un par un : u₁ à partir de u₀, puis u₂ à partir de u₁."],
+    ["Suites", /premiers termes/, "Regarde comment on passe d'un terme au suivant : ajoute-t-on toujours le même nombre (arithmétique) ou multiplie-t-on toujours par le même nombre (géométrique) ?"],
+    ["Équations", /Que vaut x/, "Ax = B : on divise par A, avec son signe. Deux signes moins donnent un résultat positif."],
+    ["Équations", /raison r/, "Pour passer d'un terme à un autre, on ajoute la raison autant de fois qu'il y a de rangs d'écart. Écris l'équation, puis résous-la."],
+    ["Équations", /Pour quelle valeur de n/, "Remplace uₙ par la valeur donnée, puis résous l'équation en n comme d'habitude (enlève le nombre seul, puis divise)."],
+    ["Équations", /\(x\//, "x est divisé par un nombre : enlève d'abord le nombre seul, puis multiplie par ce nombre."],
+    ["Équations", /\(\d+\/\d+\) x/, "Pour isoler x, multiplie les deux côtés par l'inverse de la fraction."],
+    ["Équations", /\d\(x/, "Commence par développer la parenthèse, puis regroupe les x d'un côté et les nombres de l'autre."],
+    ["Équations", /x.*=.*x/, "Mets tous les x du même côté (en enlevant ou en ajoutant des x des deux côtés), puis les nombres de l'autre côté."],
+    ["Équations", /^Résous : x [+−] \d+ = −?\d+$/, "Il n'y a qu'un x : enlève ou ajoute le nombre seul des deux côtés pour isoler x."],
+    ["Équations", /./, "Enlève ou ajoute le nombre seul des deux côtés, puis divise par le nombre devant x."],
+    ["Second degré", /discriminant/, "Repère a, b et c avec leurs signes, puis calcule Δ = b² − 4ac. b² est toujours positif."],
+    ["Second degré", /\)\(.*= 0/, "Un produit est nul si l'un des facteurs est nul : chaque parenthèse peut valoir 0."],
+    ["Second degré", /x\^2 = \d/, "x² = a avec a positif : deux solutions, √a et −√a."],
+    ["Second degré", /^Résous : \d*x\^2 \+ \d+ = 0$/, "Isole x² : x² = un nombre négatif. Un carré peut-il être négatif ?"],
+    ["Second degré", /^Résous : \d*x\^2 − \d+ = 0$/, "Différence de deux carrés : a² − b² = (a − b)(a + b). De quoi chaque terme est-il le carré ?"],
+    ["Second degré", /x\^2 [+−] \d*x = 0$/, "Factorise par x : x(x + k) = 0, puis utilise le produit nul. Ne divise surtout pas par x."],
+    ["Second degré", /./, "Repère a, b et c, calcule Δ = b² − 4ac, puis : Δ > 0 → deux solutions (−b ± √Δ) ÷ 2a ; Δ = 0 → une seule ; Δ < 0 → aucune."],
+    ["Exponentielle", /Dérive.*e\^(−?\d+x|−x)/, "(eᵏˣ)′ = k eᵏˣ : on multiplie par le nombre devant x dans l'exposant."],
+    ["Exponentielle", /Dérive/, "(eˣ)′ = eˣ, donc (k eˣ)′ = k eˣ. Et la dérivée de mx est m."],
+    ["Exponentielle", /= −\d/, "Une exponentielle est toujours strictement positive. Peut-elle être égale à un nombre négatif ?"],
+    ["Exponentielle", /Résous.* = 1(x|$)/, "Écris 1 = e⁰, puis utilise eᵃ = eᵇ ⟺ a = b."],
+    ["Exponentielle", /Résous/, "eᵃ = eᵇ ⟺ a = b : écris l'égalité des exposants, puis résous l'équation du premier degré."],
+    ["Exponentielle", /signe/, "Une exponentielle est toujours strictement positive, même avec un exposant négatif."],
+    ["Exponentielle", /e\^0/, "Tout nombre non nul à la puissance 0 vaut 1."],
+    ["Exponentielle", /^Écris sous la forme/, "1 ÷ eᵃ = e⁻ᵃ : l'exposant change de signe."],
+    ["Exponentielle", /\)\^/, "(eᵃ)ⁿ = eⁿˣᵃ : on multiplie les exposants."],
+    ["Exponentielle", /×/, "eᵃ × eᵇ = eᵃ⁺ᵇ : on additionne les exposants."],
+    ["Exponentielle", /÷/, "eᵃ ÷ eᵇ = eᵃ⁻ᵇ : on soustrait les exposants. Attention, soustraire un nombre négatif revient à ajouter."],
+    ["Limites", /1 ÷ \(1 \+ e/, "Cherche d'abord la limite de 1 + eˣ, puis divise 1 par cette limite."],
+    ["Limites", /e\^−x/, "Si x → +∞, alors −x → −∞ ; si x → −∞, alors −x → +∞. Puis utilise les limites de l'exponentielle."],
+    ["Limites", /e\^x.*−∞/, "Quand x → −∞, eˣ se rapproche de 0 (et pas de −∞). Remplace eˣ par 0."],
+    ["Limites", /e\^x/, "Quand x → +∞, eˣ devient très grand (+∞). Remplace eˣ par +∞."],
+    ["Limites", /÷ x/, "Un nombre divisé par un nombre de plus en plus grand se rapproche de 0."],
+    ["Limites", /x\^2/, "Quand x → +∞, x² devient très grand. Ajouter ou enlever un nombre ne change rien."],
+    ["Limites", /./, "Quand x → +∞, le terme en x devient très grand. Regarde le signe devant x."],
+    ["Dérivées", /Dérive/, "(xⁿ)′ = n xⁿ⁻¹ : multiplie par l'exposant puis baisse-le de 1. Une constante se dérive en 0."],
+    ["Dérivées", /tangente/, "Le coefficient directeur de la tangente au point d'abscisse a, c'est f ′(a) : dérive, puis remplace x par a."],
+    ["Dérivées", /Calcule f ′/, "Calcule d'abord f ′(x), puis remplace x par la valeur demandée (attention aux signes)."],
+    ["Dérivées", /s'annule/, "Imagine la courbe : si elle descend puis remonte, c'est un creux ; si elle monte puis redescend, c'est un sommet."],
+    ["Dérivées", /./, "Le signe de f ′ donne le sens de variation : f ′ > 0 → croissante, f ′ < 0 → décroissante."],
+    ["Nombres complexes", /i\^\d/, "i² = −1, i³ = −i, i⁴ = 1, puis ça recommence tous les 4."],
+    ["Nombres complexes", /partie réelle/, "Dans z = a + bi, la partie réelle est a : le nombre sans i."],
+    ["Nombres complexes", /partie imaginaire/, "Dans z = a + bi, la partie imaginaire est b : le nombre devant i, avec son signe, mais sans le i."],
+    ["Nombres complexes", /\)\(/, "Développe les 4 produits (double distributivité), puis remplace i² par −1."],
+    ["Nombres complexes", /\) − \(/, "Le moins s'applique aux deux parties : soustrais les parties réelles, puis les parties imaginaires."],
+    ["Nombres complexes", /\) \+ \(/, "Ajoute les parties réelles entre elles, puis les parties imaginaires entre elles."],
+    ["Nombres complexes", /conjugué/, "Le conjugué de a + bi est a − bi : seul le signe de la partie imaginaire change."],
+    ["Nombres complexes", /module/, "|z| = √(a² + b²) : élève a et b au carré, additionne, puis prends la racine."],
+    ["Nombres complexes", /./, "z × z̄ = a² + b² : c'est toujours un nombre réel positif."],
+  ];
+  const texteBrut = (h) => h.replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<sub>(.*?)<\/sub>/g, "_$1")
+    .replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, "($1/$2)").replace(/<br>/g, " ").replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  function indice(q) {
+    if (q.hint) return q.hint;
+    const t = texteBrut(q.prompt).replace(/ x = \?$/, "");
+    const r = REGLES_INDICES.find(([th, re]) => th === q.theme && re.test(t));
+    return r ? r[2] : null;
+  }
+
   const THEMES = {
     "Carrés": carres,
     "Fractions": fractions,
@@ -1270,7 +1374,7 @@
   // Rejouer une question enregistrée : on remélange les propositions
   const revive = (q) => ({ ...q, choices: q.choices ? shuffle(q.choices) : undefined });
 
-  const api = { THEMES, fresh, defiDuJour, serieTheme, programme, programmeActif, NB_JOURS, serialize, revive, parseAnswer, sameValue, isReduced, reduce, frac, _internals: { poly, lin, mono } };
+  const api = { THEMES, fresh, indice, texteBrut, defiDuJour, serieTheme, programme, programmeActif, NB_JOURS, serialize, revive, parseAnswer, sameValue, isReduced, reduce, frac, _internals: { poly, lin, mono } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Gen = api;
 })(typeof window !== "undefined" ? window : globalThis);
