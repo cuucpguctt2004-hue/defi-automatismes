@@ -6,8 +6,8 @@
   <title>Défi Automatismes</title>
   <meta name="description" content="Entraînement quotidien aux automatismes de calcul : carrés, fractions, puissances, développement, factorisation.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>x²</text></svg>">
-  <link rel="stylesheet" href="style.css?v=20261204g">
-  <link rel="stylesheet" href="fun.css?v=20261204g">
+  <link rel="stylesheet" href="style.css?v=20261204i">
+  <link rel="stylesheet" href="fun.css?v=20261204i">
   <script>try { var t = localStorage.getItem("defi-automatismes-theme") || "lavande"; if (t !== "ocean") document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = "lavande"; }</script>
 </head>
 <body>
@@ -234,6 +234,13 @@
       <li>e<sup>a</sup> = e<sup>b</sup> ⟺ a = b. Pour résoudre e<sup>…</sup> = 1, on écrit 1 = e<sup>0</sup>.</li>
       <li>Dérivées : (e<sup>x</sup>)′ = e<sup>x</sup> · (k e<sup>x</sup>)′ = k e<sup>x</sup> · (e<sup>kx</sup>)′ = k e<sup>kx</sup></li>
     </ul>
+    <h3>Nombres complexes</h3>
+    <ul class="formulas">
+      <li>i² = −1 · z = a + bi : partie réelle a, partie imaginaire b (sans le i)</li>
+      <li>Somme : on ajoute les parties réelles entre elles et les parties imaginaires entre elles.</li>
+      <li>Produit : on développe, puis on remplace i² par −1. <span class="muted">(2 + i)(3 − i) = 7 + i</span></li>
+      <li>Conjugué : z̄ = a − bi · Module : |z| = √(a² + b²) · z × z̄ = a² + b²</li>
+    </ul>
     <h3>Limites</h3>
     <ul class="formulas">
       <li>Quand x → +∞ : e<sup>x</sup> → +∞, x<sup>2</sup> → +∞, 1 ÷ x → 0.</li>
@@ -262,7 +269,7 @@
     <div class="squares" id="squares"></div>
   </dialog>
 
-  <script src="questions.js?v=20261204g"></script>
-  <script src="app.js?v=20261204g"></script>
+  <script src="questions.js?v=20261204i"></script>
+  <script src="app.js?v=20261204i"></script>
 </body>
 </html>

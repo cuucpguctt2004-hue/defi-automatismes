@@ -112,3 +112,4 @@ html[data-theme="neon"] .hintbox { background: #3a2f14; color: #ffd98a; }
 #coursDlg .primary { width: 100%; margin-top: 10px; }
 .questmsg { text-align: center; color: var(--ok); font-weight: 700; margin: 6px 0; }
 .keypad button, .tabbar button, .hintbtn { -webkit-tap-highlight-color: transparent; }
+.quizhead #qTheme { white-space: nowrap; max-width: 52%; overflow: hidden; text-overflow: ellipsis; } .quizhead #qCount { white-space: nowrap; font-size: .9rem; }

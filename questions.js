@@ -1130,6 +1130,70 @@
       `Calcule (valeur finale − valeur initiale) ÷ valeur initiale, puis multiplie par 100.`);
   }
 
+  // ---------- 15. Nombres complexes ----------
+  // Écriture algébrique a + bi
+  function cx(a, b) {
+    const im = b === 0 ? "" : `${Math.abs(b) === 1 ? "" : Math.abs(b)}i`;
+    if (a === 0 && b === 0) return "0";
+    if (a === 0) return (b < 0 ? MINUS : "") + im;
+    if (b === 0) return num(a);
+    return `${num(a)} ${b < 0 ? MINUS : "+"} ${im}`;
+  }
+  function complexes() {
+    const T = "Nombres complexes";
+    const kind = pick(["puiss", "reim", "somme", "somme", "produit", "produit", "conjugue", "module", "zzbar"]);
+    if (kind === "puiss") {
+      const n = rnd(2, 8), r = ["1", "i", MINUS + "1", MINUS + "i"][n % 4];
+      return qcm(T, `Combien vaut i<sup>${n}</sup> ?`, { html: r },
+        ["1", "i", MINUS + "1", MINUS + "i"].filter((x) => x !== r).map((x) => ({ html: x, why: "Les puissances de i reviennent tous les 4 : i¹ = i, i² = −1, i³ = −i, i⁴ = 1." })),
+        `i² = −1, i³ = −i, i⁴ = 1, puis ça recommence. ${n} = 4 × ${Math.floor(n / 4)} + ${n % 4}, donc i<sup>${n}</sup> = ${r}.`);
+    }
+    if (kind === "reim") {
+      const a = nz(-9, 9), b = nz(-9, 9), re = Math.random() < 0.5;
+      return { theme: T, type: "input", prompt: `Quelle est la partie ${re ? "réelle" : "imaginaire"} de z = ${cx(a, b)} ?`, answer: { n: re ? a : b, d: 1 },
+        explain: `z = a + bi avec a = ${num(a)} (partie réelle) et b = ${num(b)} (partie imaginaire). Attention : la partie imaginaire est le nombre b, sans le i.` };
+    }
+    if (kind === "somme") {
+      const a = nz(-9, 9), b = nz(-9, 9), moins = Math.random() < 0.5;
+      let c, d, r;
+      do { c = nz(-9, 9); d = nz(-9, 9); r = moins ? [a - c, b - d] : [a + c, b + d]; } while (r[0] === 0 || r[1] === 0 || r[0] === r[1]);
+      return qcm(T, `Calcule : (${cx(a, b)}) ${moins ? MINUS : "+"} (${cx(c, d)})`, { html: cx(...r) },
+        [{ html: cx(moins ? a - c : a + c, moins ? b + d : b - d), why: moins ? "On soustrait aussi la partie imaginaire : b − d." : "On additionne les parties imaginaires : b + d." },
+         { html: cx(moins ? a + c : a - c, r[1]), why: moins ? "Le moins devant la parenthèse s'applique à la partie réelle aussi." : "On additionne les parties réelles." },
+         { html: cx(r[0] + r[1], 0), why: "On ne mélange pas parties réelles et imaginaires." },
+         { html: cx(r[1], r[0]), why: "Partie réelle et partie imaginaire ont été inversées." }],
+        `On regroupe les parties réelles et les parties imaginaires : (${num(a)} ${moins ? MINUS : "+"} ${par2(c)}) + (${num(b)} ${moins ? MINUS : "+"} ${par2(d)})i = ${cx(...r)}.`);
+    }
+    if (kind === "produit") {
+      const a = nz(-5, 5), b = nz(-5, 5), c = nz(-5, 5), d = nz(-5, 5);
+      const re = a * c - b * d, im = a * d + b * c;
+      return qcm(T, `Calcule : (${cx(a, b)})(${cx(c, d)})`, { html: cx(re, im) },
+        [{ html: cx(a * c + b * d, im), why: "N'oublie pas que i² = −1 : le terme bd·i² devient −bd." },
+         { html: cx(a * c, b * d), why: "Il faut développer complètement (double distributivité) : 4 produits." },
+         { html: cx(re, a * d - b * c), why: "Vérifie les signes de ad et bc." },
+         { html: cx(a * c - b * d, im + 1), why: "Recompte la partie imaginaire : ad + bc." }],
+        `On développe : ${num(a)} × ${par2(c)} + ${num(a)} × ${par2(d)}i + ${par2(b)}i × ${par2(c)} + ${par2(b)} × ${par2(d)}i². Comme i² = −1 : (${num(a * c)} ${MINUS} ${par2(b * d)}) + (${num(a * d)} + ${par2(b * c)})i = ${cx(re, im)}.`);
+    }
+    if (kind === "conjugue") {
+      const a = nz(-9, 9); let b = nz(-9, 9); while (Math.abs(b) === Math.abs(a)) b = nz(-9, 9);
+      return qcm(T, `Quel est le conjugué de z = ${cx(a, b)} ?`, { html: cx(a, -b) },
+        [{ html: cx(-a, b), why: "Le conjugué change le signe de la partie imaginaire, pas de la partie réelle." },
+         { html: cx(-a, -b), why: "Ça, c'est l'opposé −z. Le conjugué ne change que la partie imaginaire." },
+         { html: cx(b, a), why: "On n'échange pas partie réelle et partie imaginaire." },
+         { html: cx(a, b), why: "C'est z lui-même : le conjugué change le signe de la partie imaginaire." }],
+        `Le conjugué de a + bi est a − bi : on change seulement le signe de la partie imaginaire. Donc z̄ = ${cx(a, -b)}.`);
+    }
+    if (kind === "module") {
+      const [p, q, m] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [0, 7, 7], [12, 5, 13]]);
+      const sw = Math.random() < 0.5, a = (sw ? q : p) * pick([1, -1]), b = (sw ? p : q) * pick([1, -1]);
+      return { theme: T, type: "input", prompt: `Calcule le module de z = ${cx(a, b)}.`, answer: { n: m, d: 1 },
+        explain: `|z| = √(a² + b²) = √(${par2(a)}² + ${par2(b)}²) = √(${a * a} + ${b * b}) = √${m * m} = ${m}. Un module est toujours positif.` };
+    }
+    const a = nz(-6, 6), b = nz(-6, 6);
+    return { theme: T, type: "input", prompt: `Calcule z × z̄ pour z = ${cx(a, b)}.`, answer: { n: a * a + b * b, d: 1 },
+      explain: `z × z̄ = (a + bi)(a − bi) = a² + b² (un réel positif). Ici : ${par2(a)}² + ${par2(b)}² = ${a * a} + ${b * b} = ${a * a + b * b}.` };
+  }
+
   const THEMES = {
     "Carrés": carres,
     "Fractions": fractions,
@@ -1146,15 +1210,16 @@
     "Limites": limites,
     "Dérivées": derivees,
     "Type bac": typeBac,
+    "Nombres complexes": complexes,
   };
 
   // Défi du jour : 10 questions dans un ordre « échauffement »
   function defiDuJour(avoid) {
-    // Priorités actuelles (séance du 02/12) : le nouveau chapitre sur
-    // l'exponentielle et les limites, puis les équations du premier degré.
+    // Priorités actuelles : l'exponentielle, les limites et les nombres
+    // complexes (commencés en classe), puis les équations du premier degré.
     // Fractions, négatifs et suites restent en entretien.
     const entretien = [puissances, pourcentages, developper, factoriser, secondDegre, scientifique, derivees, typeBac, typeBac];
-    const plan = [limites, limites, exponentielle, exponentielle, exponentielle,
+    const plan = [limites, limites, exponentielle, exponentielle, complexes,
       equations, equations,
       Math.random() < 0.5 ? fractions : negatifs, suites,
       pick(entretien)];

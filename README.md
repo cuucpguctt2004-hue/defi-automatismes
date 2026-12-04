@@ -78,7 +78,7 @@ pyodide/      moteur Python pour le navigateur (Pyodide 0.26.4, licence MPL 2.0)
 ### Codes du Défi du prof (pour Assane)
 
 On assemble des abréviations séparées par des tirets, avec un nombre de questions à la fin (10 par défaut, 30 maximum) :
-`CAR` carrés · `FRAC` fractions · `NEG` nombres négatifs · `PUIS` puissances · `SCI` notation scientifique · `POUR` pourcentages · `DEV` développer · `FACT` factoriser · `SUITE` suites · `EQ` équations · `DEG2` second degré · `EXPO` exponentielle · `LIM` limites · `DER` dérivées · `BAC` type bac.
+`CAR` carrés · `FRAC` fractions · `NEG` nombres négatifs · `PUIS` puissances · `SCI` notation scientifique · `POUR` pourcentages · `DEV` développer · `FACT` factoriser · `SUITE` suites · `EQ` équations · `DEG2` second degré · `EXPO` exponentielle · `LIM` limites · `DER` dérivées · `BAC` type bac · `CPLX` nombres complexes.
 
 Exemples : `EXPO-LIM-15` (15 questions d'exponentielle et de limites), `BAC-5`, `FRAC-NEG-EQ-20`.
 
@@ -86,7 +86,7 @@ Exemples : `EXPO-LIM-15` (15 questions d'exponentielle et de limites), `BAC-5`, 
 
 - **Points et niveaux** : chaque bonne réponse rapporte des XP (bonus pour les séries, les questions à revoir et le sans-faute). Les niveaux ont des titres, de « Stagiaire du calcul » à « Légende du bac ».
 - **Séries** : 🔥 s'affiche à partir de 2 bonnes réponses d'affilée, avec des confettis à 5 et à 10.
-- **12 badges** à débloquer (Sans faute, En feu, Semaine parfaite, Reine de l'expo…).
+- **Des badges** à débloquer, dont un par chapitre (Imaginaire, As des dérivées, Objectif bac…) (Sans faute, En feu, Semaine parfaite, Reine de l'expo…).
 - **Résultat** : étoiles, XP gagnés, passage de niveau et nouveaux badges.
 - **Thèmes de couleurs** (section « Mon style » en bas de l'accueil) : Lavande (par défaut), Pêche, Matcha, Nuit néon (mode sombre) et Océan (les couleurs d'origine).
 - **Sons** (bouton 🔊/🔇 en haut) : un « ding » qui monte d'une note à chaque bonne réponse de la série, une petite fanfare à 5 et à 10 d'affilée, un « bloup » doux en cas d'erreur, et un jingle de victoire en fin de défi réussi. Les sons sont synthétisés dans le navigateur, sans fichier audio.

@@ -72,6 +72,12 @@
     { id: "fusee", ico: "🚀", nom: "Fusée", desc: "15 bonnes réponses en contre-la-montre", test: (c) => c.mode === "Chrono" && c.score >= 15 },
     { id: "studieuse", ico: "📚", nom: "Studieuse", desc: "Faire une révision avant contrôle", test: (c) => c.mode === "Révision" },
     { id: "mission", ico: "🎓", nom: "Mission accomplie", desc: "Terminer un défi du prof", test: (c) => c.mode === "Défi du prof" },
+    { id: "complexe", ico: "🌀", nom: "Imaginaire", desc: "20 bonnes réponses sur les nombres complexes", test: (c) => (c.fun.okByTheme["Nombres complexes"] || 0) >= 20 },
+    { id: "complexe2", ico: "🔮", nom: "Maîtresse de i", desc: "60 bonnes réponses sur les nombres complexes", test: (c) => (c.fun.okByTheme["Nombres complexes"] || 0) >= 60 },
+    { id: "derivee", ico: "📐", nom: "As des dérivées", desc: "20 bonnes réponses sur les dérivées", test: (c) => (c.fun.okByTheme["Dérivées"] || 0) >= 20 },
+    { id: "suites", ico: "🔢", nom: "Suites logiques", desc: "20 bonnes réponses sur les suites", test: (c) => (c.fun.okByTheme["Suites"] || 0) >= 20 },
+    { id: "equilibre", ico: "⚖️", nom: "Équilibriste", desc: "30 bonnes réponses sur les équations", test: (c) => (c.fun.okByTheme["Équations"] || 0) >= 30 },
+    { id: "bac", ico: "🏁", nom: "Objectif bac", desc: "20 bonnes réponses type bac", test: (c) => (c.fun.okByTheme["Type bac"] || 0) >= 20 },
     { id: "infini", ico: "♾️", nom: "Vers l'infini", desc: "20 bonnes réponses sur les limites", test: (c) => (c.fun.okByTheme["Limites"] || 0) >= 20 },
   ];
   const BRAVO = ["Bravo !", "Trop forte !", "Yes !", "Parfait !", "Excellent !", "Bien vu !", "Impeccable !", "Ça, c'est fait ✔"];
@@ -153,6 +159,7 @@
     "Second degré": "Produit nul : chaque facteur peut valoir 0. Sinon, calcule Δ = b² − 4ac : Δ > 0 deux solutions, Δ = 0 une, Δ < 0 aucune.",
     "Exponentielle": "eᵃ × eᵇ = eᵃ⁺ᵇ ; eᵃ ÷ eᵇ = eᵃ⁻ᵇ ; eᵃ = eᵇ ⟺ a = b ; 1 = e⁰ ; eˣ est toujours > 0 ; (eˣ)′ = eˣ.",
     "Limites": "Remplace chaque morceau par sa limite. En +∞, eˣ → +∞ ; en −∞, eˣ → 0. Un nombre ÷ (très grand) → 0.",
+    "Nombres complexes": "z = a + bi : a est la partie réelle, b la partie imaginaire (sans le i). i² = −1. Conjugué : a − bi. Module : √(a² + b²).",
     "Dérivées": "(xⁿ)′ = n xⁿ⁻¹ ; une constante se dérive en 0 ; f ′(x) > 0 → f croissante ; la tangente en a a pour pente f ′(a).",
   };
   const indice = (q) => q.hint || INDICES[q.theme] || "Relis la fiche rappel (bouton en haut) : la méthode y est.";
@@ -181,6 +188,9 @@
     { t: "Second degré", titre: "Le second degré", html: `<p>Produit nul : A × B = 0 ⟺ A = 0 ou B = 0.</p>
       <p>ax² + bx + c = 0 : <b>Δ = b² − 4ac</b>. Δ &gt; 0 : x = (−b ± √Δ)/(2a) ; Δ = 0 : x = −b/(2a) ; Δ &lt; 0 : aucune solution.</p>
       <div class="ex"><b>Exemple</b> : x² − 5x + 6 = 0 : Δ = 1, x = 2 ou x = 3.</div>` },
+    { t: "Nombres complexes", titre: "Les nombres complexes", html: `<p>On invente un nombre <b>i</b> tel que <b>i² = −1</b>. Un complexe s'écrit <b>z = a + bi</b> : a est la partie réelle, b la partie imaginaire.</p>
+      <p>On calcule comme d'habitude, en remplaçant i² par −1. <b>Conjugué</b> : z̄ = a − bi. <b>Module</b> : |z| = √(a² + b²). Et z × z̄ = a² + b².</p>
+      <div class="ex"><b>Exemple</b> : (2 + i)(3 − i) = 6 − 2i + 3i − i² = 6 + i + 1 = 7 + i.</div>` },
     { t: "Pourcentages", titre: "Les pourcentages", html: `<p>Hausse de t % : × (1 + t/100). Baisse de t % : × (1 − t/100). Évolutions successives : on multiplie les coefficients.</p>
       <p>Taux d'évolution = (valeur finale − valeur initiale) ÷ valeur initiale.</p>
       <div class="ex"><b>Exemple</b> : +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit une baisse de 4 %.</div>` },
@@ -198,7 +208,7 @@
 
   // ---------- Défi du prof : un code qui donne une série choisie ----------
   const CODES = { CAR: "Carrés", FRAC: "Fractions", NEG: "Nombres négatifs", PUIS: "Puissances", SCI: "Notation scientifique", POUR: "Pourcentages",
-    DEV: "Développer", FACT: "Factoriser", SUITE: "Suites", EQ: "Équations", DEG2: "Second degré", EXPO: "Exponentielle", LIM: "Limites", DER: "Dérivées", BAC: "Type bac" };
+    DEV: "Développer", FACT: "Factoriser", SUITE: "Suites", EQ: "Équations", DEG2: "Second degré", EXPO: "Exponentielle", LIM: "Limites", DER: "Dérivées", BAC: "Type bac", CPLX: "Nombres complexes" };
   function lireCode(code) {
     const parts = code.toUpperCase().replace(/\s+/g, "").split(/[-_.]/).filter(Boolean);
     let n = 10; const themes = [];
@@ -215,6 +225,7 @@
     { id: "serie5", txt: "Fais une série de 5 bonnes réponses", but: 5, val: (w) => w.combo },
     { id: "theme2", txt: "Termine 2 séries sur un thème", but: 2, val: (w) => w.themes },
     { id: "expo15", txt: "Réussis 15 questions d'exponentielle ou de limites", but: 15, val: (w) => (w.ok["Exponentielle"] || 0) + (w.ok["Limites"] || 0) },
+    { id: "cplx10", txt: "Réussis 10 questions sur les nombres complexes", but: 10, val: (w) => w.ok["Nombres complexes"] || 0 },
     { id: "bac5", txt: "Réussis 5 questions type bac", but: 5, val: (w) => w.ok["Type bac"] || 0 },
     { id: "cours", txt: "Fais une révision avant contrôle ou un défi du prof", but: 1, val: (w) => w.speciaux },
   ];
@@ -392,7 +403,7 @@
   let state = null;
   let timerId = null;
 
-  const CHRONO_THEMES = ["Carrés", "Fractions", "Nombres négatifs", "Puissances", "Exponentielle", "Limites", "Dérivées", "Équations"];
+  const CHRONO_THEMES = ["Carrés", "Fractions", "Nombres négatifs", "Puissances", "Exponentielle", "Limites", "Dérivées", "Équations", "Nombres complexes"];
   function start(mode, opts = {}) {
     const prog = loadProg();
     const avoid = new Set(prog.vus);
