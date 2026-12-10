@@ -1139,9 +1139,107 @@
     if (b === 0) return num(a);
     return `${num(a)} ${b < 0 ? MINUS : "+"} ${im}`;
   }
+
+  // ---------- Nombres complexes : forme trigonométrique (sans forme exponentielle) ----------
+  // Valeurs remarquables : 0, ±1, ±1/2 ("h"), ±√2/2 ("q"), ±√3/2 ("t")
+  const TRIG_VAL = { "0": "0", "1": "1", "h": "1/2", "q": "√2/2", "t": "√3/2" };
+  const trigTxt = (v) => (v.startsWith("-") ? MINUS + TRIG_VAL[v.slice(1)] : TRIG_VAL[v]);
+  const ANGLES = [
+    ["0", "1", "0"], ["π/6", "t", "h"], ["π/4", "q", "q"], ["π/3", "h", "t"], ["π/2", "0", "1"],
+    ["2π/3", "-h", "t"], ["3π/4", "-q", "q"], ["5π/6", "-t", "h"], ["π", "-1", "0"],
+    [MINUS + "π/6", "t", "-h"], [MINUS + "π/4", "q", "-q"], [MINUS + "π/3", "h", "-t"], [MINUS + "π/2", "0", "-1"],
+    [MINUS + "2π/3", "-h", "-t"], [MINUS + "3π/4", "-q", "-q"], [MINUS + "5π/6", "-t", "-h"],
+  ];
+  // r × (valeur remarquable) : renvoie {k, rac3} représentant k ou k√3
+  function partTrig(v, k) {
+    const sg = v.startsWith("-") ? -1 : 1, u = v.replace("-", "");
+    if (u === "0") return { k: 0, r3: false };
+    if (u === "1") return { k: sg * k, r3: false };   // axe : r = k
+    if (u === "q") return { k: sg * k, r3: false };   // r = k√2
+    if (u === "h") return { k: sg * k, r3: false };   // r = 2k
+    return { k: sg * k, r3: true };                   // "t", r = 2k
+  }
+  const famille = (c, s) => ([c, s].some((v) => v.includes("q")) ? "q" : [c, s].some((v) => /h|t/.test(v)) ? "ht" : "axe");
+  function rTxt(fam, k) {
+    if (fam === "q") return k === 1 ? "√2" : `${k}√2`;
+    if (fam === "ht") return String(2 * k);
+    return String(k);
+  }
+  function cxr(re, im) { // re, im : {k, r3}
+    const t = (p) => (p.r3 ? (Math.abs(p.k) === 1 ? "√3" : `${Math.abs(p.k)}√3`) : String(Math.abs(p.k)));
+    const imTxt = im.k === 0 ? "" : im.r3 ? `i${t(im)}` : `${Math.abs(im.k) === 1 ? "" : Math.abs(im.k)}i`;
+    if (re.k === 0 && im.k === 0) return "0";
+    if (re.k === 0) return (im.k < 0 ? MINUS : "") + imTxt;
+    const reTxt = (re.k < 0 ? MINUS : "") + t(re);
+    if (im.k === 0) return reTxt;
+    return `${reTxt} ${im.k < 0 ? MINUS : "+"} ${imTxt}`;
+  }
+  const neg = (p) => ({ k: -p.k, r3: p.r3 });
+  const trigForme = (r, th) => {
+    const a = th.startsWith(MINUS) ? `(${th})` : th;
+    return `${r === "1" ? "" : r}(cos ${a} + i sin ${a})`;
+  };
+  function complexesTrigo(kind) {
+    const T = "Nombres complexes";
+    if (kind === "valtrig") {
+      const [th, c, s] = pick(ANGLES.filter((x) => !x[0].startsWith(MINUS) || Math.random() < 0.3));
+      const isCos = Math.random() < 0.5, v = isCos ? c : s, autre = isCos ? s : c;
+      const pool = ["0", "1", "-1", "h", "-h", "q", "-q", "t", "-t"].filter((x) => x !== v);
+      const ds = [];
+      if (autre !== v) ds.push({ html: trigTxt(autre), why: isCos ? "Ça, c'est le sinus. Le cosinus se lit sur l'axe horizontal." : "Ça, c'est le cosinus. Le sinus se lit sur l'axe vertical." });
+      const opp = v.startsWith("-") ? v.slice(1) : v === "0" ? null : "-" + v;
+      if (opp) ds.push({ html: trigTxt(opp), why: "Attention au signe : regarde dans quel quart du cercle se trouve l'angle." });
+      shuffle(pool).forEach((x) => ds.push({ html: trigTxt(x), why: "Revois le tableau des valeurs remarquables." }));
+      const ang = th.startsWith(MINUS) ? `(${th})` : th;
+      return qcm(T, `Combien vaut ${isCos ? "cos" : "sin"} ${ang} ?`, { html: trigTxt(v) }, ds,
+        `cos ${ang} = ${trigTxt(c)} et sin ${ang} = ${trigTxt(s)}.`);
+    }
+    // nombre z = r(cos θ + i sin θ) avec valeurs « propres »
+    const [th, c, s] = pick(ANGLES), fam = famille(c, s);
+    const k = fam === "q" ? pick([1, 1, 2, 3]) : fam === "ht" ? pick([1, 1, 2, 3]) : pick([2, 3, 4, 5, 6]);
+    const re = partTrig(c, k), im = partTrig(s, k), r = rTxt(fam, k), z = cxr(re, im);
+    if (kind === "modtrig") {
+      const [th2, c2, s2] = pick(ANGLES.filter((x) => /h|t/.test(x[1] + x[2])));
+      const k2 = pick([1, 2, 3, 4]), pa = partTrig(c2, k2), pb = partTrig(s2, k2), z2 = cxr(pa, pb);
+      const carre = (p) => p.k * p.k * (p.r3 ? 3 : 1);
+      const detail = (p) => (p.r3 ? ` (car (${Math.abs(p.k) === 1 ? "" : Math.abs(p.k)}√3)² = ${carre(p)})` : "");
+      return { theme: T, type: "input", prompt: `Calcule le module de z = ${z2}.`, answer: { n: 2 * k2, d: 1 },
+        explain: `|z| = √(a² + b²). Ici a² = ${carre(pa)}${detail(pa)} et b² = ${carre(pb)}${detail(pb)}, donc |z| = √${4 * k2 * k2} = ${2 * k2}.` };
+    }
+    if (kind === "versAlg") {
+      const swap = { html: cxr(partTrig(s, k), partTrig(c, k)), why: "Tu as inversé cos et sin : a = r cos θ (partie réelle) et b = r sin θ." };
+      const ds = [swap,
+        { html: cxr(neg(re), im), why: "Erreur de signe sur la partie réelle : vérifie le signe de cos θ." },
+        { html: cxr(re, neg(im)), why: "Erreur de signe sur la partie imaginaire : vérifie le signe de sin θ." },
+        { html: cxr(neg(re), neg(im)), why: "Vérifie les signes de cos θ et de sin θ." },
+        { html: cxr(neg(partTrig(s, k)), partTrig(c, k)), why: "Tu as inversé cos et sin : a = r cos θ et b = r sin θ." },
+        { html: cxr(partTrig(s, k), neg(partTrig(c, k))), why: "Tu as inversé cos et sin : a = r cos θ et b = r sin θ." }];
+      return qcm(T, `Écris sous forme algébrique : z = ${trigForme(r, th)}`, { html: z }, ds,
+        `a = r cos θ et b = r sin θ, avec r = ${r}, cos θ = ${trigTxt(c)} et sin θ = ${trigTxt(s)}. Donc z = ${z}.`);
+    }
+    // argument
+    const idx = ANGLES.findIndex((x) => x[0] === th);
+    const ds = [];
+    const parLabel = (cc, ss) => ANGLES.find((x) => x[1] === cc && x[2] === ss);
+    const flip = (v) => (v === "0" ? "0" : v.startsWith("-") ? v.slice(1) : "-" + v);
+    const cand = [
+      [parLabel(s, c), "Tu as inversé cos et sin : cos θ = a / r et sin θ = b / r."],
+      [parLabel(c, flip(s)), "Attention au signe de la partie imaginaire : si b < 0, l'argument est négatif."],
+      [parLabel(flip(c), s), "Attention au signe de la partie réelle : si a < 0, cos θ est négatif."],
+      [parLabel(flip(c), flip(s)), "Vérifie les signes de a et de b."],
+      [ANGLES[(idx + 4) % ANGLES.length], "Calcule cos θ = a / r et sin θ = b / r, puis cherche l'angle dans le tableau."],
+    ];
+    shuffle(ANGLES.filter((x) => famille(x[1], x[2]) === fam)).forEach((x) => cand.push([x, "Calcule cos θ = a / r et sin θ = b / r, puis cherche l'angle qui a ces deux valeurs."]));
+    cand.forEach(([x, why]) => { if (x && x[0] !== th) ds.push({ html: x[0], why }); });
+    return qcm(T, `Quel est un argument de z = ${z} ?`, { html: th }, ds,
+      `|z| = ${r}. cos θ = a / r = ${trigTxt(c)} et sin θ = b / r = ${trigTxt(s)}, donc θ = ${th}. Ainsi z = ${trigForme(r, th)}.`);
+  }
+
   function complexes() {
     const T = "Nombres complexes";
-    const kind = pick(["puiss", "reim", "somme", "somme", "produit", "produit", "conjugue", "module", "zzbar"]);
+    const kind = pick(["puiss", "reim", "somme", "produit", "produit", "conjugue", "module", "zzbar",
+      "valtrig", "versAlg", "versAlg", "argument", "argument", "modtrig"]);
+    if (["valtrig", "versAlg", "argument", "modtrig"].includes(kind)) return complexesTrigo(kind);
     if (kind === "puiss") {
       const n = rnd(2, 8), r = ["1", "i", MINUS + "1", MINUS + "i"][n % 4];
       return qcm(T, `Combien vaut i<sup>${n}</sup> ?`, { html: r },
@@ -1278,6 +1376,10 @@
     ["Dérivées", /Calcule f ′/, "Calcule d'abord f ′(x), puis remplace x par la valeur demandée (attention aux signes)."],
     ["Dérivées", /s'annule/, "Imagine la courbe : si elle descend puis remonte, c'est un creux ; si elle monte puis redescend, c'est un sommet."],
     ["Dérivées", /./, "Le signe de f ′ donne le sens de variation : f ′ > 0 → croissante, f ′ < 0 → décroissante."],
+    ["Nombres complexes", /^Combien vaut (cos|sin)/, "Utilise le tableau des valeurs remarquables (0, π/6, π/4, π/3, π/2). Pour un angle négatif : cos(−θ) = cos θ et sin(−θ) = −sin θ ; pour π − θ : cos change de signe, sin ne change pas."],
+    ["Nombres complexes", /sous forme algébrique/, "Si z = r(cos θ + i sin θ), alors a = r × cos θ et b = r × sin θ. Remplace cos θ et sin θ par leurs valeurs exactes."],
+    ["Nombres complexes", /argument/, "Calcule r = |z|, puis cos θ = a / r et sin θ = b / r. Cherche l'angle qui a ces deux valeurs, en regardant les signes de a et de b."],
+    ["Nombres complexes", /module de z = .*√3/, "|z| = √(a² + b²). Attention : (k√3)² = 3k²."],
     ["Nombres complexes", /i\^\d/, "i² = −1, i³ = −i, i⁴ = 1, puis ça recommence tous les 4."],
     ["Nombres complexes", /partie réelle/, "Dans z = a + bi, la partie réelle est a : le nombre sans i."],
     ["Nombres complexes", /partie imaginaire/, "Dans z = a + bi, la partie imaginaire est b : le nombre devant i, avec son signe, mais sans le i."],

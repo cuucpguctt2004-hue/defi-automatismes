@@ -159,7 +159,7 @@
     "Second degré": "Produit nul : chaque facteur peut valoir 0. Sinon, calcule Δ = b² − 4ac : Δ > 0 deux solutions, Δ = 0 une, Δ < 0 aucune.",
     "Exponentielle": "eᵃ × eᵇ = eᵃ⁺ᵇ ; eᵃ ÷ eᵇ = eᵃ⁻ᵇ ; eᵃ = eᵇ ⟺ a = b ; 1 = e⁰ ; eˣ est toujours > 0 ; (eˣ)′ = eˣ.",
     "Limites": "Remplace chaque morceau par sa limite. En +∞, eˣ → +∞ ; en −∞, eˣ → 0. Un nombre ÷ (très grand) → 0.",
-    "Nombres complexes": "z = a + bi : a est la partie réelle, b la partie imaginaire (sans le i). i² = −1. Conjugué : a − bi. Module : √(a² + b²).",
+    "Nombres complexes": "z = a + bi : a est la partie réelle, b la partie imaginaire (sans le i). i² = −1. Conjugué : a − bi. Module : √(a² + b²). Forme trigonométrique : z = r(cos θ + i sin θ), avec a = r cos θ et b = r sin θ.",
     "Dérivées": "(xⁿ)′ = n xⁿ⁻¹ ; une constante se dérive en 0 ; f ′(x) > 0 → f croissante ; la tangente en a a pour pente f ′(a).",
   };
   const indice = (q) => Gen.indice(q) || INDICES[q.theme] || "Relis la fiche rappel (bouton en haut) : la méthode y est.";
@@ -190,6 +190,8 @@
       <div class="ex"><b>Exemple</b> : x² − 5x + 6 = 0 : Δ = 1, x = 2 ou x = 3.</div>` },
     { t: "Nombres complexes", titre: "Les nombres complexes", html: `<p>On invente un nombre <b>i</b> tel que <b>i² = −1</b>. Un complexe s'écrit <b>z = a + bi</b> : a est la partie réelle, b la partie imaginaire.</p>
       <p>On calcule comme d'habitude, en remplaçant i² par −1. <b>Conjugué</b> : z̄ = a − bi. <b>Module</b> : |z| = √(a² + b²). Et z × z̄ = a² + b².</p>
+      <p><b>Forme trigonométrique</b> : z = r(cos θ + i sin θ), avec r = |z| et θ un <b>argument</b> : cos θ = a / r et sin θ = b / r. Dans l'autre sens : a = r cos θ et b = r sin θ.</p>
+      <div class="ex"><b>Exemple</b> : z = 1 + i√3 : r = √(1 + 3) = 2, cos θ = 1/2 et sin θ = √3/2, donc θ = π/3 et z = 2(cos π/3 + i sin π/3).</div>
       <div class="ex"><b>Exemple</b> : (2 + i)(3 − i) = 6 − 2i + 3i − i² = 6 + i + 1 = 7 + i.</div>` },
     { t: "Pourcentages", titre: "Les pourcentages", html: `<p>Hausse de t % : × (1 + t/100). Baisse de t % : × (1 − t/100). Évolutions successives : on multiplie les coefficients.</p>
       <p>Taux d'évolution = (valeur finale − valeur initiale) ÷ valeur initiale.</p>
